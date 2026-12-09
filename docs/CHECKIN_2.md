@@ -1,7 +1,7 @@
 # LiwaLink Nexus — Check-in 2
 The Elites | Community | 10 December 2026
 
-Status: proposed design; repository retains its original name pending owner rename.
+Status: proposed engineering design; implementation and validation pending.
 
 ## Objective
 Enable Al Dhafra producers and artisans to collaborate on larger orders and create year-round economic opportunities. Validate the coordination problem with local producers before claiming impact.
