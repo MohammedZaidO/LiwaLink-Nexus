@@ -116,7 +116,8 @@ export function VisitorExperience() {
     producerId: string,
     productName: string,
     isRepeat: boolean,
-    customQty?: number
+    customQty?: number,
+    deadlineDays: number = 5
   ) {
     setBusy(true);
     try {
@@ -131,7 +132,7 @@ export function VisitorExperience() {
         is_repeat_order: isRepeat,
         preferred_producer_id: producerId,
         items: [{ product_id: productId, quantity: qty }],
-        deadline_days: 5,
+        deadline_days: deadlineDays,
         auto_confirm: true,
       });
       const updatedPass = await api.getPassport(passport.id);
@@ -307,7 +308,8 @@ export function VisitorExperience() {
                           ? st.primary_product_name_ar || st.producer_name_ar
                           : st.primary_product_name_en || st.producer_name_en,
                         true,
-                        Math.max(3, st.primary_product_moq || 1)
+                        Math.max(3, st.primary_product_moq || 1),
+                        Math.max(5, st.primary_product_lead_time_days || 5)
                       )
                     }
                     className="px-3 py-1.5 rounded-lg bg-palm-900 text-sand-50 text-xs font-medium hover:bg-palm-800 inline-flex items-center gap-1.5 shrink-0"

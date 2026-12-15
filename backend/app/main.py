@@ -402,40 +402,47 @@ def get_passport(passport_id: str) -> dict[str, Any]:
                        (
                            SELECT pp.product_id
                            FROM producer_products pp
-                           WHERE pp.producer_id = ps.producer_id
-                           ORDER BY pp.inventory_units DESC, pp.unit_price_fils ASC
+                           WHERE pp.producer_id = ps.producer_id AND pp.is_compatible = 1
+                           ORDER BY CASE WHEN pp.lead_time_days <= 5 THEN 0 ELSE 1 END, pp.inventory_units DESC, pp.unit_price_fils ASC
                            LIMIT 1
                        ) AS primary_product_id,
                        (
                            SELECT p.name_en
                            FROM producer_products pp
                            JOIN products p ON p.id = pp.product_id
-                           WHERE pp.producer_id = ps.producer_id
-                           ORDER BY pp.inventory_units DESC, pp.unit_price_fils ASC
+                           WHERE pp.producer_id = ps.producer_id AND pp.is_compatible = 1
+                           ORDER BY CASE WHEN pp.lead_time_days <= 5 THEN 0 ELSE 1 END, pp.inventory_units DESC, pp.unit_price_fils ASC
                            LIMIT 1
                        ) AS primary_product_name_en,
                        (
                            SELECT p.name_ar
                            FROM producer_products pp
                            JOIN products p ON p.id = pp.product_id
-                           WHERE pp.producer_id = ps.producer_id
-                           ORDER BY pp.inventory_units DESC, pp.unit_price_fils ASC
+                           WHERE pp.producer_id = ps.producer_id AND pp.is_compatible = 1
+                           ORDER BY CASE WHEN pp.lead_time_days <= 5 THEN 0 ELSE 1 END, pp.inventory_units DESC, pp.unit_price_fils ASC
                            LIMIT 1
                        ) AS primary_product_name_ar,
                        (
                            SELECT ROUND(pp.unit_price_fils / 100.0, 2)
                            FROM producer_products pp
-                           WHERE pp.producer_id = ps.producer_id
-                           ORDER BY pp.inventory_units DESC, pp.unit_price_fils ASC
+                           WHERE pp.producer_id = ps.producer_id AND pp.is_compatible = 1
+                           ORDER BY CASE WHEN pp.lead_time_days <= 5 THEN 0 ELSE 1 END, pp.inventory_units DESC, pp.unit_price_fils ASC
                            LIMIT 1
                        ) AS primary_product_price_aed,
                        (
                            SELECT pp.min_order_qty
                            FROM producer_products pp
-                           WHERE pp.producer_id = ps.producer_id
-                           ORDER BY pp.inventory_units DESC, pp.unit_price_fils ASC
+                           WHERE pp.producer_id = ps.producer_id AND pp.is_compatible = 1
+                           ORDER BY CASE WHEN pp.lead_time_days <= 5 THEN 0 ELSE 1 END, pp.inventory_units DESC, pp.unit_price_fils ASC
                            LIMIT 1
-                       ) AS primary_product_moq
+                       ) AS primary_product_moq,
+                       (
+                           SELECT pp.lead_time_days
+                           FROM producer_products pp
+                           WHERE pp.producer_id = ps.producer_id AND pp.is_compatible = 1
+                           ORDER BY CASE WHEN pp.lead_time_days <= 5 THEN 0 ELSE 1 END, pp.inventory_units DESC, pp.unit_price_fils ASC
+                           LIMIT 1
+                       ) AS primary_product_lead_time_days
                 FROM passport_stamps ps
                 JOIN producers pr ON pr.id = ps.producer_id
                 WHERE ps.passport_id = ?
