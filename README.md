@@ -22,7 +22,15 @@ LiwaLink Nexus connects three bilingual (**English & Arabic RTL**) experiences o
 - **Frontend:** `cd frontend && npm install && npm run build && npm run start`
 - **Tests:** `cd backend && .venv/bin/pytest -v`
 
-See [Milestone 3 Submission Package](docs/MILESTONE_3_SUBMISSION.md) for Windows startup instructions, data provenance, architecture diagram, demo walkthrough, external-user testing protocol, feature matrix, and December 19 roadmap.
+## Milestone 3 Evidence & Deliverables
+- **[Milestone 3 Verification & Evidence Hub](docs/MILESTONE_3_EVIDENCE.md)**
+- **[Scientific Optimization Benchmark Report](docs/OPTIMIZATION_BENCHMARK_REPORT.md)** (`backend/scripts/run_benchmarks.py`)
+- **[Demand Forecast Evaluation Report](docs/FORECAST_EVALUATION_REPORT.md)**
+- **[System Architecture Diagram](docs/ARCHITECTURE_DIAGRAM.md)**
+- **[Demo Voice-Over Script](docs/VOICEOVER_SCRIPT.md)** & **[English Subtitles (SRT)](docs/LiwaLink_Nexus_Milestone3_Demo_1080p.srt)**
+- **[External-User Testing Protocol & Template](docs/EXTERNAL_USER_TESTING.md)**
+- **[Milestone 3 Submission Package](docs/MILESTONE_3_SUBMISSION.md)** (Windows setup, provenance, feature matrix, roadmap)
+- **[MIT Open-Source License](LICENSE)**
 
 Previous design: [Check-in 2 engineering plan](docs/CHECKIN_2.md).
 

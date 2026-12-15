@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
-import { Compass, Store, Cpu, Sparkles, Languages } from "lucide-react";
+import React, { useState } from "react";
+import { Compass, Store, Cpu, Sparkles, Languages, RotateCcw } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { api } from "@/lib/api";
 
 export type ExperienceMode = "visitor" | "business" | "command";
 
@@ -14,7 +15,18 @@ interface NavbarProps {
 
 export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
   const { lang, toggleLang, t } = useLang();
+  const [resetting, setResetting] = useState(false);
   const isDark = mode === "command";
+
+  async function handleResetSession() {
+    setResetting(true);
+    try {
+      await api.resetDemo();
+      window.location.reload();
+    } catch {
+      setResetting(false);
+    }
+  }
 
   const tabs: { id: ExperienceMode; label: string; icon: React.ReactNode }[] = [
     { id: "visitor", label: t("navVisitor"), icon: <Compass className="w-4 h-4" /> },
@@ -44,6 +56,7 @@ export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
         <button
           type="button"
           onClick={() => onModeChange("visitor")}
+          aria-label={t("brand")}
           className="flex items-center gap-3 text-start shrink-0"
         >
           <div
@@ -84,6 +97,9 @@ export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
               <button
                 key={tab.id}
                 type="button"
+                aria-label={tab.label}
+                title={tab.label}
+                aria-current={active ? "page" : undefined}
                 onClick={() => onModeChange(tab.id)}
                 className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
                   active
@@ -115,6 +131,22 @@ export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
           >
             <Sparkles className="w-4 h-4 text-bronze-600" />
             <span>{t("navAgent")}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleResetSession}
+            disabled={resetting}
+            title={lang === "ar" ? "إعادة ضبط جلسة المحاكاة المعزولة" : "Reset your isolated demo session"}
+            aria-label={lang === "ar" ? "إعادة ضبط جلسة المحاكاة" : "Reset demo session"}
+            className={`flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium border transition-colors disabled:opacity-50 ${
+              isDark
+                ? "bg-charcoal-900 border-charcoal-700 text-charcoal-200 hover:bg-charcoal-800 hover:text-white"
+                : "bg-white border-sand-300 text-palm-900 hover:bg-sand-100"
+            }`}
+          >
+            <RotateCcw className={`w-3.5 h-3.5 ${resetting ? "animate-spin" : ""}`} />
+            <span className="hidden lg:inline">{lang === "ar" ? "إعادة الضبط" : "Reset"}</span>
           </button>
 
           <button

@@ -574,12 +574,22 @@ def solve_cooperative_allocation(
         allocs, demand_map, candidates_by_key, producers_map, max_suppliers, preserved
     )
 
-    # Compute baselines on exact same instance
-    baselines = [
-        _baseline_lowest_price(demand_map, candidates, producers_map, max_suppliers),
-        _baseline_equal_allocation(demand_map, candidates, producers_map, max_suppliers),
-        _baseline_single_supplier(demand_map, candidates, producers_map),
-    ]
+    # Compute and time baselines on the exact same instance
+    baselines = []
+    for fn, args in (
+        (_baseline_lowest_price, (demand_map, candidates, producers_map, max_suppliers)),
+        (_baseline_equal_allocation, (demand_map, candidates, producers_map, max_suppliers)),
+        (_baseline_single_supplier, (demand_map, candidates, producers_map)),
+    ):
+        tb0 = time.perf_counter()
+        b_res = fn(*args)
+        b_res["runtime_ms"] = round((time.perf_counter() - tb0) * 1000.0, 3)
+        b_res["constraint_violations_count"] = len(
+            _verify_constraints(
+                b_res["allocations"], demand_map, candidates_by_key, producers_map, max_suppliers, {}
+            )
+        )
+        baselines.append(b_res)
 
     budget_status = "no_budget_specified"
     budget_variance_fils = None
