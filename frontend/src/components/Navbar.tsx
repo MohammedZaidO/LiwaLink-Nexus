@@ -118,19 +118,21 @@ export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
           })}
         </nav>
 
-        {/* Actions: Nexus AI + Bilingual RTL Toggle */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Actions: Nexus AI + Reset + Bilingual RTL Toggle */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={onOpenAgent}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition-colors ${
+            aria-label={t("navAgent")}
+            title={t("navAgent")}
+            className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition-colors ${
               isDark
                 ? "bg-palm-900/80 border-palm-700 text-sand-100 hover:bg-palm-800"
                 : "bg-bronze-100 border-bronze-400/50 text-sand-950 hover:bg-bronze-400/25"
             }`}
           >
             <Sparkles className="w-4 h-4 text-bronze-600" />
-            <span>{t("navAgent")}</span>
+            <span className="hidden sm:inline">{t("navAgent")}</span>
           </button>
 
           <button

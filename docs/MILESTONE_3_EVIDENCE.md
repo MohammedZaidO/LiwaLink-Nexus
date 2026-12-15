@@ -3,6 +3,8 @@
 **Team:** The Elites  
 **Hackathon:** Tatweer Hackathon Edition 2 — Track 2: Community (*"From visitors to opportunity"*)  
 **Repository:** https://github.com/MohammedZaidO/LiwaLink-Nexus  
+**Live Public Demo (Vercel):** https://liwa-link-nexus.vercel.app/  
+**Official YouTube Demo:** https://youtu.be/VkwoJ_pDQF4  
 **License:** MIT Open Source (`LICENSE`)  
 **Pull Requests:**
 - **PR #1 (Merged):** https://github.com/MohammedZaidO/LiwaLink-Nexus/pull/1 — Milestone 3 working core
