@@ -115,10 +115,12 @@ export function VisitorExperience() {
     productId: string,
     producerId: string,
     productName: string,
-    isRepeat: boolean
+    isRepeat: boolean,
+    customQty?: number
   ) {
     setBusy(true);
     try {
+      const qty = customQty ?? (isRepeat ? 3 : 2);
       const res = await api.createOrder({
         idempotency_key: `vis-${passport?.id || "guest"}-${producerId}-${productId}-${Date.now()}`,
         order_type: isRepeat ? "visitor_repeat" : "visitor_direct",
@@ -128,7 +130,7 @@ export function VisitorExperience() {
         season_context: journeyStage,
         is_repeat_order: isRepeat,
         preferred_producer_id: producerId,
-        items: [{ product_id: productId, quantity: isRepeat ? 3 : 2 }],
+        items: [{ product_id: productId, quantity: qty }],
         deadline_days: 5,
         auto_confirm: true,
       });
@@ -280,21 +282,32 @@ export function VisitorExperience() {
                     <div className="font-semibold text-sm text-palm-950">
                       {lang === "ar" ? st.producer_name_ar : st.producer_name_en}
                     </div>
-                    <div className="text-xs text-sand-700 flex items-center gap-2 mt-0.5">
+                    <div className="text-xs text-sand-700 flex flex-wrap items-center gap-2 mt-0.5">
                       <span>{lang === "ar" ? st.town_ar : st.town_en}</span>
                       <span>•</span>
                       <span className="font-mono text-[11px]">{st.qr_code_token}</span>
+                      {st.primary_product_name_en && (
+                        <>
+                          <span>•</span>
+                          <span className="text-palm-800 font-medium">
+                            {lang === "ar" ? st.primary_product_name_ar : st.primary_product_name_en} (AED {st.primary_product_price_aed})
+                          </span>
+                        </>
+                      )}
                     </div>
                   </div>
                   <button
                     type="button"
-                    disabled={busy}
+                    disabled={busy || !st.primary_product_id}
                     onClick={() =>
                       handleSimulatedOrder(
-                        "prod-sku-date-box",
+                        st.primary_product_id || "prod-sku-date-box",
                         st.producer_id,
-                        lang === "ar" ? st.producer_name_ar : st.producer_name_en,
-                        true
+                        lang === "ar"
+                          ? st.primary_product_name_ar || st.producer_name_ar
+                          : st.primary_product_name_en || st.producer_name_en,
+                        true,
+                        Math.max(3, st.primary_product_moq || 1)
                       )
                     }
                     className="px-3 py-1.5 rounded-lg bg-palm-900 text-sand-50 text-xs font-medium hover:bg-palm-800 inline-flex items-center gap-1.5 shrink-0"

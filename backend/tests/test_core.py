@@ -274,3 +274,74 @@ def test_bilingual_agent_recommendations_impact_and_research(client: TestClient)
     rv = client.get("/api/research/validation")
     assert rv.status_code == 200
     assert len(rv.json()["fairness_cost_tradeoffs"]) == 3
+
+
+def test_e2e_regressions_repeat_order_and_disruption_participation(client: TestClient):
+    # Stamp Al Mirfa producer (does not sell date gift boxes) and verify primary_product_id is returned
+    stamp_res = client.post(
+        "/api/passports/passport-demo-01/stamps",
+        json={"qr_code_token": "LIWA-QR-MIRFA-07"},
+    )
+    assert stamp_res.status_code == 200
+    stamps = stamp_res.json()["stamps"]
+    mirfa = next(s for s in stamps if s["qr_code_token"] == "LIWA-QR-MIRFA-07")
+    assert mirfa["primary_product_id"] is not None
+    assert mirfa["primary_product_price_aed"] > 0
+
+    # Reordering Al Mirfa's actual primary product succeeds with non-zero units & cost
+    ok_order = client.post(
+        "/api/orders",
+        json={
+            "idempotency_key": "test-mirfa-repeat-ok",
+            "order_type": "visitor_repeat",
+            "passport_id": "passport-demo-01",
+            "season_context": "post_festival",
+            "is_repeat_order": True,
+            "preferred_producer_id": mirfa["producer_id"],
+            "items": [{"product_id": mirfa["primary_product_id"], "quantity": 3}],
+            "auto_confirm": True,
+        },
+    )
+    assert ok_order.status_code == 200
+    assert ok_order.json()["fulfilled_units"] == 3
+    assert ok_order.json()["total_cost_fils"] > 0
+
+    # Attempting to order a product the preferred producer does not carry returns 400 (never falsely confirms 0 units)
+    bad_order = client.post(
+        "/api/orders",
+        json={
+            "idempotency_key": "test-mirfa-repeat-mismatch",
+            "order_type": "visitor_repeat",
+            "passport_id": "passport-demo-01",
+            "season_context": "post_festival",
+            "is_repeat_order": True,
+            "preferred_producer_id": mirfa["producer_id"],
+            "items": [{"product_id": "prod-sku-date-box", "quantity": 3}],
+            "auto_confirm": True,
+        },
+    )
+    assert bad_order.status_code == 400
+
+    # Disruption recovery includes aggregate small-producer participation delta
+    coop = client.post(
+        "/api/orders",
+        json={
+            "idempotency_key": "test-coop-participation-delta",
+            "order_type": "cooperative_commercial",
+            "items": [{"product_id": "prod-sku-date-box", "quantity": 200}],
+            "deadline_days": 5,
+            "budget_aed": 8500,
+            "auto_confirm": True,
+        },
+    )
+    assert coop.status_code == 200
+    oid = coop.json()["id"]
+    first_pid = coop.json()["allocations"][0]["producer_id"]
+    disr = client.post(
+        f"/api/orders/{oid}/disrupt",
+        json={"unavailable_producer_id": first_pid, "reason": "Test disruption"},
+    )
+    assert disr.status_code == 200
+    dbody = disr.json()
+    assert "small_producers_count" in dbody["original_summary"]
+    assert "small_producers_delta" in dbody["deltas"]

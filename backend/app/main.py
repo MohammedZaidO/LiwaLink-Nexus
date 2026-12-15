@@ -398,7 +398,44 @@ def get_passport(passport_id: str) -> dict[str, Any]:
             for r in conn.execute(
                 """
                 SELECT ps.*, pr.name_en AS producer_name_en, pr.name_ar AS producer_name_ar,
-                       pr.town_en, pr.town_ar, pr.category, pr.qr_code_token, pr.story_en, pr.story_ar
+                       pr.town_en, pr.town_ar, pr.category, pr.qr_code_token, pr.story_en, pr.story_ar,
+                       (
+                           SELECT pp.product_id
+                           FROM producer_products pp
+                           WHERE pp.producer_id = ps.producer_id
+                           ORDER BY pp.inventory_units DESC, pp.unit_price_fils ASC
+                           LIMIT 1
+                       ) AS primary_product_id,
+                       (
+                           SELECT p.name_en
+                           FROM producer_products pp
+                           JOIN products p ON p.id = pp.product_id
+                           WHERE pp.producer_id = ps.producer_id
+                           ORDER BY pp.inventory_units DESC, pp.unit_price_fils ASC
+                           LIMIT 1
+                       ) AS primary_product_name_en,
+                       (
+                           SELECT p.name_ar
+                           FROM producer_products pp
+                           JOIN products p ON p.id = pp.product_id
+                           WHERE pp.producer_id = ps.producer_id
+                           ORDER BY pp.inventory_units DESC, pp.unit_price_fils ASC
+                           LIMIT 1
+                       ) AS primary_product_name_ar,
+                       (
+                           SELECT ROUND(pp.unit_price_fils / 100.0, 2)
+                           FROM producer_products pp
+                           WHERE pp.producer_id = ps.producer_id
+                           ORDER BY pp.inventory_units DESC, pp.unit_price_fils ASC
+                           LIMIT 1
+                       ) AS primary_product_price_aed,
+                       (
+                           SELECT pp.min_order_qty
+                           FROM producer_products pp
+                           WHERE pp.producer_id = ps.producer_id
+                           ORDER BY pp.inventory_units DESC, pp.unit_price_fils ASC
+                           LIMIT 1
+                       ) AS primary_product_moq
                 FROM passport_stamps ps
                 JOIN producers pr ON pr.id = ps.producer_id
                 WHERE ps.passport_id = ?
@@ -555,8 +592,13 @@ def create_order(req: CreateOrderRequest) -> dict[str, Any]:
 
         order_id = f"ord-{uuid.uuid4().hex[:8]}"
         now = _now_iso()
-        status = "confirmed" if req.auto_confirm else "pending_approval"
         s = plan["summary"]
+        if int(s["requested_units"]) > 0 and int(s["fulfilled_units"]) == 0:
+            raise HTTPException(
+                status_code=400,
+                detail="Order could not be fulfilled: no matching available producer capacity for the requested item(s).",
+            )
+        status = "confirmed" if req.auto_confirm else "pending_approval"
 
         conn.execute(
             """

@@ -240,6 +240,17 @@ def simulate_disruption_for_order(
         f"{'+' if cost_delta_fils >= 0 else ''}{cost_delta_fils / 100.0:,.2f} درهم. بانتظار الموافقة البشرية الصريحة."
     )
 
+    orig_producer_ids = {a["producer_id"] for a in current_allocs}
+    orig_small_producers = 0
+    if orig_producer_ids:
+        placeholders = ",".join("?" for _ in orig_producer_ids)
+        orig_small_producers = conn.execute(
+            f"SELECT COUNT(*) AS c FROM producers WHERE id IN ({placeholders}) AND is_small_producer = 1",
+            tuple(orig_producer_ids),
+        ).fetchone()["c"]
+    rev_producers_count = revised["summary"]["participating_producers"]
+    rev_small_producers = revised["summary"]["small_producers_count"]
+
     return {
         "disruption_id": disruption_id,
         "order_id": order_id,
@@ -256,14 +267,16 @@ def simulate_disruption_for_order(
             "total_cost_aed": round(orig_cost_fils / 100.0, 2),
             "fulfilled_units": orig_fulfilled,
             "unmet_units": int(order_dict["unmet_units"]),
-            "participating_producers": len({a["producer_id"] for a in current_allocs}),
+            "participating_producers": len(orig_producer_ids),
+            "small_producers_count": orig_small_producers,
         },
         "revised_summary": revised["summary"],
         "deltas": {
             "cost_delta_fils": cost_delta_fils,
             "cost_delta_aed": round(cost_delta_fils / 100.0, 2),
             "fulfilment_delta_units": fulfilment_delta,
-            "producers_delta": revised["summary"]["participating_producers"] - len({a["producer_id"] for a in current_allocs}),
+            "producers_delta": rev_producers_count - len(orig_producer_ids),
+            "small_producers_delta": rev_small_producers - orig_small_producers,
         },
         "allocation_changes": allocation_changes,
         "revised_plan": revised,

@@ -250,7 +250,7 @@ export function CommandCenter() {
                 <div className="space-y-3 text-xs">
                   <div>
                     <label className="text-charcoal-300 block mb-1">
-                      Premium Emirati Date Gift Boxes (Units)
+                      {lang === "ar" ? "صناديق هدايا التمور الإماراتية الفاخرة (وحدة)" : "Premium Emirati Date Gift Boxes (Units)"}
                     </label>
                     <input
                       type="number"
@@ -263,7 +263,9 @@ export function CommandCenter() {
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-charcoal-300 block mb-1">Deadline (days)</label>
+                      <label className="text-charcoal-300 block mb-1">
+                        {lang === "ar" ? "الموعد النهائي (أيام)" : "Deadline (days)"}
+                      </label>
                       <input
                         type="number"
                         min={1}
@@ -274,7 +276,9 @@ export function CommandCenter() {
                       />
                     </div>
                     <div>
-                      <label className="text-charcoal-300 block mb-1">Budget (AED)</label>
+                      <label className="text-charcoal-300 block mb-1">
+                        {lang === "ar" ? "الميزانية المستهدفة (درهم)" : "Target Budget (AED)"}
+                      </label>
                       <input
                         type="number"
                         min={500}
@@ -290,11 +294,11 @@ export function CommandCenter() {
                   <div className="pt-2 border-t border-charcoal-800 space-y-2.5">
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-bronze-400 flex items-center gap-1.5">
                       <Scale className="w-3.5 h-3.5" />
-                      Multi-Objective Weights
+                      {lang === "ar" ? "أوزان الأهداف المتعددة" : "Multi-Objective Weights"}
                     </div>
                     <div>
                       <div className="flex justify-between">
-                        <span>Cost Minimization</span>
+                        <span>{lang === "ar" ? "تقليل التكلفة" : "Cost Minimization"}</span>
                         <span className="font-mono">{Math.round(wCost * 100)}%</span>
                       </div>
                       <input
@@ -309,7 +313,7 @@ export function CommandCenter() {
                     </div>
                     <div>
                       <div className="flex justify-between">
-                        <span>Supply Resilience</span>
+                        <span>{lang === "ar" ? "مرونة سلسلة التوريد" : "Supply Resilience"}</span>
                         <span className="font-mono">{Math.round(wResilience * 100)}%</span>
                       </div>
                       <input
@@ -324,7 +328,7 @@ export function CommandCenter() {
                     </div>
                     <div>
                       <div className="flex justify-between">
-                        <span>Local Producer Fairness</span>
+                        <span>{lang === "ar" ? "عدالة المنتجين المحليين" : "Local Producer Fairness"}</span>
                         <span className="font-mono">{Math.round(wFairness * 100)}%</span>
                       </div>
                       <input
@@ -344,7 +348,7 @@ export function CommandCenter() {
                         onChange={(e) => setPrioritizeSmall(e.target.checked)}
                         className="accent-bronze-500"
                       />
-                      <span>Prioritize small Liwa family producers</span>
+                      <span>{lang === "ar" ? "إعطاء الأولوية للمنتجين العائليين الصغار في ليوا" : "Prioritize small Liwa family producers"}</span>
                     </label>
                   </div>
                 </div>
@@ -376,18 +380,67 @@ export function CommandCenter() {
                     {/* Solver Telemetry Strip */}
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                       {[
-                        { label: "Solver Status", val: `${optResult.solver.status} (${optResult.solver.runtime_ms}ms)` },
-                        { label: "Fulfilment", val: `${optResult.summary.fulfilled_units}/${optResult.summary.requested_units}` },
-                        { label: "Est. Total Cost", val: `AED ${optResult.summary.total_cost_aed.toLocaleString()}` },
-                        { label: "Small Producers", val: `${optResult.summary.small_producers_count} (${Math.round(optResult.summary.small_producer_unit_share * 100)}%)` },
-                        { label: "HHI / Violations", val: `${optResult.summary.hhi_concentration} / ${optResult.solver.constraint_violations_count}` },
+                        {
+                          label: lang === "ar" ? "حالة المُحسِّن" : "Solver Status",
+                          val: `${optResult.solver.status} (${optResult.solver.runtime_ms}ms)`,
+                          warn: false,
+                        },
+                        {
+                          label: lang === "ar" ? "التلبية" : "Fulfilment",
+                          val: `${optResult.summary.fulfilled_units}/${optResult.summary.requested_units}`,
+                          warn: optResult.summary.unmet_units > 0,
+                        },
+                        {
+                          label: lang === "ar" ? "التكلفة التقديرية" : "Est. Total Cost",
+                          val: `AED ${optResult.summary.total_cost_aed.toLocaleString()}`,
+                          warn: optResult.solver.budget_status === "over_budget",
+                        },
+                        {
+                          label: lang === "ar" ? "المنتجون الصغار" : "Small Producers",
+                          val: `${optResult.summary.small_producers_count} (${Math.round(optResult.summary.small_producer_unit_share * 100)}%)`,
+                          warn: false,
+                        },
+                        {
+                          label: lang === "ar" ? "التركّز / المخالفات" : "HHI / Violations",
+                          val: `${optResult.summary.hhi_concentration} / ${optResult.solver.constraint_violations_count}`,
+                          warn: optResult.solver.constraint_violations_count > 0,
+                        },
                       ].map((k, i) => (
-                        <div key={i} className="bg-charcoal-900 border border-charcoal-800 rounded-xl p-3">
+                        <div
+                          key={i}
+                          className={`rounded-xl p-3 border ${
+                            k.warn
+                              ? "bg-amber-950/50 border-amber-500/60"
+                              : "bg-charcoal-900 border-charcoal-800"
+                          }`}
+                        >
                           <div className="text-[10px] text-charcoal-400 uppercase">{k.label}</div>
-                          <div className="font-mono text-sm font-semibold text-white mt-1">{k.val}</div>
+                          <div className={`font-mono text-sm font-semibold mt-1 ${k.warn ? "text-amber-300" : "text-white"}`}>
+                            {k.val}
+                          </div>
                         </div>
                       ))}
                     </div>
+
+                    {/* Explicit Budget Variance Banner */}
+                    {optResult.solver.budget_status === "over_budget" && (
+                      <div
+                        role="alert"
+                        className="p-3.5 rounded-xl bg-amber-950/60 border border-amber-500/60 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2"
+                      >
+                        <div className="flex items-center gap-2 font-medium">
+                          <AlertOctagon className="w-4 h-4 text-amber-400 shrink-0" />
+                          <span>
+                            {lang === "ar"
+                              ? `تجاوز الميزانية المستهدفة بمقدار ${Math.abs(optResult.solver.budget_variance_aed).toLocaleString()} درهم (التكلفة الإجمالية ${optResult.summary.total_cost_aed.toLocaleString()} درهم مقابل ميزانية ${optResult.solver.budget_aed.toLocaleString()} درهم شاملاً اللوجستيات).`
+                              : `Over target budget by AED ${Math.abs(optResult.solver.budget_variance_aed).toLocaleString()} (est. total AED ${optResult.summary.total_cost_aed.toLocaleString()} incl. logistics vs AED ${optResult.solver.budget_aed.toLocaleString()} target budget).`}
+                          </span>
+                        </div>
+                        <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                          {lang === "ar" ? "تجاوز الميزانية" : "OVER BUDGET"}
+                        </span>
+                      </div>
+                    )}
 
                     {/* Explanation */}
                     <div className="p-4 rounded-xl bg-charcoal-900 border border-charcoal-800 text-xs text-sand-200 leading-relaxed">
@@ -397,17 +450,17 @@ export function CommandCenter() {
                     {/* Allocation Table */}
                     <div className="bg-charcoal-900 border border-charcoal-800 rounded-2xl p-4 overflow-x-auto">
                       <h3 className="text-xs font-semibold uppercase tracking-wider text-bronze-400 mb-3">
-                        MILP Optimal Producer Allocation
+                        {lang === "ar" ? "تخصيص المنتجين الأمثل (MILP)" : "MILP Optimal Producer Allocation"}
                       </h3>
                       <table className="w-full text-xs text-start">
                         <thead>
                           <tr className="border-b border-charcoal-800 text-charcoal-400">
-                            <th className="py-2 text-start">Producer</th>
-                            <th className="py-2 text-start">Town</th>
-                            <th className="py-2 text-end">Units</th>
-                            <th className="py-2 text-end">Unit Price</th>
-                            <th className="py-2 text-end">Est. Dist*</th>
-                            <th className="py-2 text-end">Procurement</th>
+                            <th className="py-2 text-start">{lang === "ar" ? "المنتج" : "Producer"}</th>
+                            <th className="py-2 text-start">{lang === "ar" ? "المدينة" : "Town"}</th>
+                            <th className="py-2 text-end">{lang === "ar" ? "الوحدات" : "Units"}</th>
+                            <th className="py-2 text-end">{lang === "ar" ? "سعر الوحدة" : "Unit Price"}</th>
+                            <th className="py-2 text-end">{lang === "ar" ? "المسافة التقديرية*" : "Est. Dist*"}</th>
+                            <th className="py-2 text-end">{lang === "ar" ? "المشتريات" : "Procurement"}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-charcoal-800/70 font-mono">
@@ -538,27 +591,55 @@ export function CommandCenter() {
 
               {disruption && (
                 <div className="space-y-4 pt-3 border-t border-charcoal-800">
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 font-mono text-xs">
                     <div className="p-3 rounded-xl bg-charcoal-950 border border-charcoal-800">
-                      <div className="text-[10px] text-charcoal-400">Affected Units</div>
+                      <div className="text-[10px] text-charcoal-400">
+                        {lang === "ar" ? "الوحدات المتأثرة" : "Affected Units"}
+                      </div>
                       <div className="text-amber-400 text-base font-semibold mt-0.5">{disruption.affected_units}</div>
                     </div>
                     <div className="p-3 rounded-xl bg-charcoal-950 border border-charcoal-800">
-                      <div className="text-[10px] text-charcoal-400">Revised Fulfilment</div>
+                      <div className="text-[10px] text-charcoal-400">
+                        {lang === "ar" ? "التلبية المعدّلة" : "Revised Fulfilment"}
+                      </div>
                       <div className="text-white text-base font-semibold mt-0.5">
                         {disruption.revised_summary.fulfilled_units}/{disruption.revised_summary.requested_units}
                       </div>
                     </div>
                     <div className="p-3 rounded-xl bg-charcoal-950 border border-charcoal-800">
-                      <div className="text-[10px] text-charcoal-400">Cost Delta</div>
+                      <div className="text-[10px] text-charcoal-400">
+                        {lang === "ar" ? "فارق التكلفة" : "Cost Delta"}
+                      </div>
                       <div className="text-bronze-400 text-base font-semibold mt-0.5">
                         {disruption.deltas.cost_delta_aed >= 0 ? "+" : ""}AED {disruption.deltas.cost_delta_aed}
                       </div>
                     </div>
                     <div className="p-3 rounded-xl bg-charcoal-950 border border-charcoal-800">
-                      <div className="text-[10px] text-charcoal-400">Approval Status</div>
-                      <div className="text-palm-400 text-base font-semibold mt-0.5 uppercase">
-                        {disruption.approval_status}
+                      <div className="text-[10px] text-charcoal-400">
+                        {lang === "ar" ? "مشاركة المنتجين (الصغار)" : "Producer Participation"}
+                      </div>
+                      <div className="text-white text-sm font-semibold mt-0.5">
+                        {disruption.original_summary.participating_producers}→{disruption.revised_summary.participating_producers}{" "}
+                        <span className="text-charcoal-400 text-[11px]">
+                          ({lang === "ar" ? "صغار" : "small"}: {disruption.original_summary.small_producers_count}→{disruption.revised_summary.small_producers_count}
+                          {disruption.deltas.small_producers_delta !== 0
+                            ? `, ${disruption.deltas.small_producers_delta > 0 ? "+" : ""}${disruption.deltas.small_producers_delta}`
+                            : ""})
+                        </span>
+                      </div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-charcoal-950 border border-charcoal-800">
+                      <div className="text-[10px] text-charcoal-400">
+                        {lang === "ar" ? "حالة الموافقة" : "Approval Status"}
+                      </div>
+                      <div className="text-palm-400 text-sm font-semibold mt-0.5 uppercase">
+                        {lang === "ar"
+                          ? disruption.approval_status === "approved"
+                            ? "تمت الموافقة"
+                            : disruption.approval_status === "rejected"
+                            ? "مرفوض"
+                            : "بانتظار الموافقة"
+                          : disruption.approval_status}
                       </div>
                     </div>
                   </div>
@@ -568,11 +649,11 @@ export function CommandCenter() {
                     <table className="w-full text-xs font-mono">
                       <thead>
                         <tr className="border-b border-charcoal-800 text-charcoal-400">
-                          <th className="py-1.5 text-start">Producer</th>
-                          <th className="py-1.5 text-end">Original</th>
-                          <th className="py-1.5 text-end">Revised</th>
-                          <th className="py-1.5 text-end">Delta</th>
-                          <th className="py-1.5 text-end">Action</th>
+                          <th className="py-1.5 text-start">{lang === "ar" ? "المنتج" : "Producer"}</th>
+                          <th className="py-1.5 text-end">{lang === "ar" ? "الأصلي" : "Original"}</th>
+                          <th className="py-1.5 text-end">{lang === "ar" ? "المعدّل" : "Revised"}</th>
+                          <th className="py-1.5 text-end">{lang === "ar" ? "الفارق" : "Delta"}</th>
+                          <th className="py-1.5 text-end">{lang === "ar" ? "الإجراء" : "Action"}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-charcoal-800/60">

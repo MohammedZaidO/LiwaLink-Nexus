@@ -44,6 +44,7 @@ export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
         <button
           type="button"
           onClick={() => onModeChange("visitor")}
+          aria-label={t("brand")}
           className="flex items-center gap-3 text-start shrink-0"
         >
           <div
@@ -84,6 +85,9 @@ export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
               <button
                 key={tab.id}
                 type="button"
+                aria-label={tab.label}
+                title={tab.label}
+                aria-current={active ? "page" : undefined}
                 onClick={() => onModeChange(tab.id)}
                 className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
                   active
