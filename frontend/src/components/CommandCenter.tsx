@@ -102,6 +102,12 @@ export function CommandCenter() {
           : `Confirmed simulated cooperative order ${ord.id} (${ord.fulfilled_units}/${ord.requested_units} boxes). You can now simulate a supplier disruption below.`
       );
       refreshSecondary();
+    } catch (err: any) {
+      setBanner(
+        lang === "ar"
+          ? `تعذر تأكيد الطلب التعاوني: ${err?.message || "لا توجد طاقة متاحة ضمن الموعد النهائي المحدد."}`
+          : `Could not confirm cooperative order: ${err?.message || "No available producer capacity meets the selected deadline."}`
+      );
     } finally {
       setBusy(false);
     }
