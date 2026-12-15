@@ -15,9 +15,11 @@ from contextvars import ContextVar
 from pathlib import Path
 from typing import Iterator
 
-DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "data" / "liwalink_nexus.db"
-SESSIONS_DIR = DEFAULT_DB_PATH.parent / "sessions"
-MAX_DEMO_SESSIONS = 50
+_IS_VERCEL = os.environ.get("VERCEL") == "1"
+_DATA_ROOT = Path("/tmp/liwalink_data") if _IS_VERCEL else (Path(__file__).resolve().parent.parent / "data")
+DEFAULT_DB_PATH = _DATA_ROOT / "liwalink_nexus.db"
+SESSIONS_DIR = _DATA_ROOT / "sessions"
+MAX_DEMO_SESSIONS = 40 if _IS_VERCEL else 50
 _SESSION_RE = re.compile(r"^[a-zA-Z0-9_-]{4,40}$")
 
 DEMO_SESSION_VAR: ContextVar[str | None] = ContextVar("demo_session_id", default=None)
