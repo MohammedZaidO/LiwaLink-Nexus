@@ -5,6 +5,13 @@
 
 The Elites | Tatweer Hackathon Edition 2 | Track 2: Community (*"From visitors to opportunity"*)
 
+## Official Product Demonstration & Live Access
+- **Official 1080p Narrated Demo Video (YouTube):** [Watch LiwaLink Nexus Milestone 3 Demo (5m 05s)](https://youtu.be/VkwoJ_pDQF4)
+- **Live Public Demo (Vercel):** *Importing from `main` (Root Directory: `frontend`, Framework: `Next.js`, zero env vars required)* — see [Vercel Deployment Guide](docs/VERCEL_DEPLOYMENT_GUIDE.md)
+- **Verified Full-Stack Fallback Tag:** [`v1.0.0-milestone3-fullstack`](https://github.com/MohammedZaidO/LiwaLink-Nexus/releases/tag/v1.0.0-milestone3-fullstack) (local/Render full `backend/` with OR-Tools + scikit-learn)
+
+> **Data Provenance:** All 10 Al Dhafra producer profiles, 8 SKU catalogs, 180-day sales histories (`seed=42`), and simulated visitor/commercial orders are fictional/synthetic prototype data anchored to verified public Al Dhafra settlement coordinates. No real payments, live partnerships, or real revenue are claimed.
+
 ## What is built (Milestone 3 Working Core)
 LiwaLink Nexus connects three bilingual (**English & Arabic RTL**) experiences on a modular **Next.js 15 + FastAPI + SQLite + Google OR-Tools + scikit-learn + MapLibre GL** stack:
 
@@ -23,7 +30,9 @@ LiwaLink Nexus connects three bilingual (**English & Arabic RTL**) experiences o
 - **Tests:** `cd backend && .venv/bin/pytest -v`
 
 ## Milestone 3 Evidence & Deliverables
+- **[Official YouTube Demo Video](https://youtu.be/VkwoJ_pDQF4)** (`5m 05s`, 1080p narrated + subtitles)
 - **[Milestone 3 Verification & Evidence Hub](docs/MILESTONE_3_EVIDENCE.md)**
+- **[Vercel-Only Serverless Deployment Guide](docs/VERCEL_DEPLOYMENT_GUIDE.md)**
 - **[Scientific Optimization Benchmark Report](docs/OPTIMIZATION_BENCHMARK_REPORT.md)** (`backend/scripts/run_benchmarks.py`)
 - **[Demand Forecast Evaluation Report](docs/FORECAST_EVALUATION_REPORT.md)**
 - **[System Architecture Diagram](docs/ARCHITECTURE_DIAGRAM.md)**
@@ -31,6 +40,11 @@ LiwaLink Nexus connects three bilingual (**English & Arabic RTL**) experiences o
 - **[External-User Testing Protocol & Template](docs/EXTERNAL_USER_TESTING.md)**
 - **[Milestone 3 Submission Package](docs/MILESTONE_3_SUBMISSION.md)** (Windows setup, provenance, feature matrix, roadmap)
 - **[MIT Open-Source License](LICENSE)**
+
+## Serverless Deployment Notes & Limitations (Vercel Hobby $0)
+- **Session Isolation & Cross-Instance Disclosure:** Each browser tab sends an `X-Demo-Session` header mapped to an isolated SQLite database in `/tmp` (with an instant **Reset** button in the navbar). State persists across warm requests in the same serverless container (~5–15 min), **but does not replicate across separate concurrent or newly spun-up cold serverless instances** because no paid external database is attached. Cold instances automatically re-seed deterministically (`seed=42`).
+- **Cold-Start Latency:** Initial Python serverless invocation after idle takes ~1.5–3.5 s; warm requests complete in ~10–80 ms.
+- **Abuse Protection:** Built-in per-IP sliding-window rate limiting (`120 req/min` general, `30 req/min` heavy compute), `100 KB` payload cap (`413`), and security headers.
 
 Previous design: [Check-in 2 engineering plan](docs/CHECKIN_2.md).
 

@@ -18,7 +18,61 @@ from datetime import date, timedelta
 from typing import Any
 
 import numpy as np
-from sklearn.ensemble import GradientBoostingRegressor
+
+try:
+    from sklearn.ensemble import GradientBoostingRegressor  # type: ignore
+    _HAS_SKLEARN = True
+except ImportError:
+    _HAS_SKLEARN = False
+
+
+class _NumpyRidgeRegressor:
+    """Lightweight L2-regularized linear & empirical-quantile regressor in pure NumPy.
+
+    Used on serverless runtimes (e.g., Vercel 250 MB limit) where scikit-learn/scipy
+    exceed the bundle cap. Trained strictly on chronological X_train/y_train.
+    """
+
+    def __init__(self, loss: str = "squared_error", alpha: float = 0.5, l2: float = 2.0, **_kwargs: Any):
+        self.loss = loss
+        self.alpha = alpha
+        self.l2 = l2
+        self._mean: np.ndarray | None = None
+        self._std: np.ndarray | None = None
+        self._coef: np.ndarray | None = None
+        self._intercept: float = 0.0
+        self._q_offset: float = 0.0
+        self.feature_importances_: np.ndarray = np.zeros(len(FEATURE_NAMES), dtype=float)
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -> "_NumpyRidgeRegressor":
+        X = np.asarray(X, dtype=float)
+        y = np.asarray(y, dtype=float)
+        self._mean = X.mean(axis=0)
+        self._std = np.where(X.std(axis=0) > 1e-8, X.std(axis=0), 1.0)
+        Xs = (X - self._mean) / self._std
+        Xb = np.column_stack([np.ones(len(Xs)), Xs])
+        reg = np.eye(Xb.shape[1]) * self.l2
+        reg[0, 0] = 0.0
+        w = np.linalg.solve(Xb.T @ Xb + reg, Xb.T @ y)
+        self._intercept = float(w[0])
+        self._coef = w[1:]
+        abs_c = np.abs(self._coef)
+        total = float(abs_c.sum())
+        self.feature_importances_ = abs_c / total if total > 0 else np.ones_like(abs_c) / len(abs_c)
+        preds = Xb @ w
+        if self.loss == "quantile":
+            resid = y - preds
+            self._q_offset = float(np.quantile(resid, self.alpha))
+        return self
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        X = np.asarray(X, dtype=float)
+        Xs = (X - self._mean) / self._std
+        return self._intercept + Xs @ self._coef + self._q_offset
+
+
+if not _HAS_SKLEARN:
+    GradientBoostingRegressor = _NumpyRidgeRegressor  # type: ignore
 
 FEATURE_NAMES = [
     "dow_sin",

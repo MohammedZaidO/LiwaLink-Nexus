@@ -18,7 +18,13 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from ortools.linear_solver import pywraplp
+try:
+    from ortools.linear_solver import pywraplp  # type: ignore
+    _SOLVER_BACKEND = "ortools_cbc"
+except ImportError:
+    pywraplp = None
+    import pulp  # type: ignore
+    _SOLVER_BACKEND = "pulp_cbc"
 
 # Estimated straight-line logistics rate: 3.5 fils per km per unit (~0.035 AED/km/unit)
 LOGISTICS_FILS_PER_KM_UNIT = 3.5
@@ -434,6 +440,106 @@ def solve_cooperative_allocation(
     producer_ids = sorted({c["producer_id"] for c in candidates})
 
     def _run_milp(apply_share_cap: bool) -> tuple[str, list[dict[str, Any]], dict[str, Any]]:
+        UNMET_PENALTY = 100_000.0
+        small_unit_bonus = 18.0 if prioritize_small_liwa else 12.0
+        small_active_bonus = 240.0 if prioritize_small_liwa else 160.0
+
+        if _SOLVER_BACKEND == "pulp_cbc":
+            prob = pulp.LpProblem("LiwaLinkCooperativeMILP", pulp.LpMinimize)
+            y_p = {sid: pulp.LpVariable(f"y_{sid}", cat="Binary") for sid in producer_ids}
+            u_p = {
+                pid: pulp.LpVariable(f"unmet_{pid}", lowBound=0, upBound=req, cat="Integer")
+                for pid, req in demand_map.items()
+            }
+            x_p: dict[tuple[str, str], Any] = {}
+            z_p: dict[tuple[str, str], Any] = {}
+            for c in candidates:
+                sid, pid = c["producer_id"], c["product_id"]
+                ub = min(c["effective_capacity"], demand_map[pid])
+                lb = min(preserved.get((sid, pid), 0), ub)
+                x_p[(sid, pid)] = pulp.LpVariable(f"x_{sid}_{pid}", lowBound=lb, upBound=ub, cat="Integer")
+                z_p[(sid, pid)] = pulp.LpVariable(f"z_{sid}_{pid}", cat="Binary")
+                moq = min(c["min_order_qty"], demand_map[pid])
+                prob += x_p[(sid, pid)] >= moq * z_p[(sid, pid)]
+                prob += x_p[(sid, pid)] <= ub * z_p[(sid, pid)]
+                prob += z_p[(sid, pid)] <= y_p[sid]
+
+            for pid, req in demand_map.items():
+                vars_for_p = [x_p[(c["producer_id"], pid)] for c in candidates if c["product_id"] == pid]
+                prob += pulp.lpSum(vars_for_p) + u_p[pid] == req
+
+            M_p = pulp.LpVariable("max_supplier_units", lowBound=0, upBound=total_requested, cat="Integer")
+            for sid in producer_ids:
+                vars_for_s = [x_p[(sid, c["product_id"])] for c in candidates if c["producer_id"] == sid]
+                total_s = pulp.lpSum(vars_for_s)
+                prob += total_s <= producers_map[sid]["max_total_capacity"] * y_p[sid]
+                prob += M_p >= total_s
+                if apply_share_cap and len(producer_ids) >= 3 and total_requested >= 20:
+                    cap_units = max(
+                        int(math.ceil(max_supplier_share * total_requested)),
+                        sum(preserved.get((sid, c["product_id"]), 0) for c in candidates if c["producer_id"] == sid),
+                    )
+                    prob += total_s <= cap_units
+
+            prob += pulp.lpSum(y_p.values()) <= max_suppliers
+
+            obj_terms = [UNMET_PENALTY * u_p[pid] for pid in demand_map]
+            for c in candidates:
+                sid, pid = c["producer_id"], c["product_id"]
+                unit_cost_aed = (c["unit_price_fils"] + c["unit_logistics_fils"]) / 100.0
+                reliability_penalty = (1.0 - float(c["reliability_score"])) * 40.0
+                fairness_unit_term = -small_unit_bonus if c["is_small_producer"] else 6.0
+                if prioritize_small_liwa and c["is_liwa_core"] and c["is_small_producer"]:
+                    fairness_unit_term -= 5.0
+                coeff = (
+                    w.cost * unit_cost_aed
+                    + w.resilience * reliability_penalty
+                    + w.fairness * fairness_unit_term
+                )
+                obj_terms.append(coeff * x_p[(sid, pid)])
+
+            for sid in producer_ids:
+                p = producers_map[sid]
+                consolidation_aed = p["consolidation_fee_fils"] / 100.0
+                fairness_active_term = -small_active_bonus if p["is_small_producer"] else 40.0
+                resilience_diversity_term = -85.0
+                coeff_y = (
+                    w.cost * consolidation_aed
+                    + w.resilience * resilience_diversity_term
+                    + w.fairness * fairness_active_term
+                )
+                obj_terms.append(coeff_y * y_p[sid])
+
+            obj_terms.append(((w.resilience * 16.0) + (w.fairness * 18.0)) * M_p)
+            prob += pulp.lpSum(obj_terms)
+
+            prob.solve(pulp.PULP_CBC_CMD(msg=False, timeLimit=5))
+            pulp_status = pulp.LpStatus.get(prob.status, "UNKNOWN")
+            status_map_p = {
+                "Optimal": "OPTIMAL",
+                "Infeasible": "INFEASIBLE",
+                "Unbounded": "UNBOUNDED",
+                "Not Solved": "NOT_SOLVED",
+            }
+            status_str = status_map_p.get(pulp_status, "FEASIBLE" if pulp.value(prob.objective) is not None else "UNKNOWN")
+            allocs: list[dict[str, Any]] = []
+            if status_str in ("OPTIMAL", "FEASIBLE"):
+                for c in candidates:
+                    sid, pid = c["producer_id"], c["product_id"]
+                    raw_val = pulp.value(x_p[(sid, pid)])
+                    val = int(round(raw_val)) if raw_val is not None else 0
+                    if val > 0:
+                        allocs.append(
+                            _build_allocation_record(
+                                c,
+                                val,
+                                is_preserved=((sid, pid) in preserved and preserved[(sid, pid)] > 0),
+                            )
+                        )
+            allocs.sort(key=lambda a: (-a["allocated_units"], a["producer_id"]))
+            summary = _summarize_plan(allocs, demand_map, producers_map)
+            return status_str, allocs, summary
+
         solver = pywraplp.Solver.CreateSolver("CBC")
         if solver is None:
             raise RuntimeError("OR-Tools CBC solver unavailable")

@@ -9,11 +9,50 @@ for new visitors and newer producers.
 from __future__ import annotations
 
 import json
+import math
+import re
 import sqlite3
+from collections import Counter
 from typing import Any
 
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
+try:
+    from sklearn.feature_extraction.text import TfidfVectorizer  # type: ignore
+    from sklearn.metrics.pairwise import cosine_similarity  # type: ignore
+    _HAS_SKLEARN = True
+except ImportError:
+    _HAS_SKLEARN = False
+
+
+def _pure_tfidf_cosine(corpus: list[str], query: str) -> list[float]:
+    def tokenize(text: str) -> list[str]:
+        toks = re.findall(r"[\w\u0600-\u06FF]+", text.lower())
+        bigrams = [f"{toks[i]} {toks[i + 1]}" for i in range(len(toks) - 1)]
+        return toks + bigrams
+
+    docs = [tokenize(d) for d in corpus]
+    q_toks = tokenize(query)
+    if not q_toks:
+        return [0.0] * len(corpus)
+    n_docs = len(docs) + 1
+    df: Counter[str] = Counter()
+    for d in docs + [q_toks]:
+        for t in set(d):
+            df[t] += 1
+    idf = {t: math.log((1.0 + n_docs) / (1.0 + c)) + 1.0 for t, c in df.items()}
+
+    def vec(toks: list[str]) -> tuple[dict[str, float], float]:
+        tf = Counter(toks)
+        v = {t: cnt * idf.get(t, 1.0) for t, cnt in tf.items()}
+        norm = math.sqrt(sum(val * val for val in v.values())) or 1.0
+        return v, norm
+
+    qv, qn = vec(q_toks)
+    sims: list[float] = []
+    for d in docs:
+        dv, dn = vec(d)
+        dot = sum(val * dv.get(t, 0.0) for t, val in qv.items())
+        sims.append(dot / (qn * dn))
+    return sims
 
 
 def get_recommendations(
@@ -88,10 +127,13 @@ def get_recommendations(
             for r in rows
         ]
         try:
-            vec = TfidfVectorizer(ngram_range=(1, 2), min_df=1)
-            mat = vec.fit_transform(corpus + [query])
-            sims = cosine_similarity(mat[-1], mat[:-1])[0]
-            sem_scores = [float(s) for s in sims]
+            if _HAS_SKLEARN:
+                vec = TfidfVectorizer(ngram_range=(1, 2), min_df=1)
+                mat = vec.fit_transform(corpus + [query])
+                sims = cosine_similarity(mat[-1], mat[:-1])[0]
+                sem_scores = [float(s) for s in sims]
+            else:
+                sem_scores = _pure_tfidf_cosine(corpus, query)
             retrieval_mode = "tfidf_cosine_hybrid"
         except Exception:
             q_tokens = set(query.lower().split())
