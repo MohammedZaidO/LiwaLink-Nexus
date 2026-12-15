@@ -1,287 +1,287 @@
 1
-00:00:00,189 --> 00:00:03,103
+00:00:00,249 --> 00:00:04,096
 Every winter, Al Dhafra welcomes thousands of visitors to the Liwa
 
 2
-00:00:03,103 --> 00:00:06,414
+00:00:04,096 --> 00:00:08,466
 International Festival. Local date farms, artisans, and productive families
 
 3
-00:00:06,414 --> 00:00:09,548
+00:00:08,466 --> 00:00:12,603
 experience a brief surge in visibility — followed by a sharp off-season
 
 4
-00:00:09,548 --> 00:00:12,902
+00:00:12,603 --> 00:00:17,031
 drop-off once visitors return home. LiwaLink Nexus is an AI-powered regional
 
 5
-00:00:12,902 --> 00:00:16,258
+00:00:17,031 --> 00:00:21,461
 economic intelligence and cooperative commerce prototype designed to convert
 
 6
-00:00:16,258 --> 00:00:18,597
+00:00:21,461 --> 00:00:24,548
 seasonal festival visits into year-round opportunity.
 
 7
-00:00:19,052 --> 00:00:22,639
+00:00:25,149 --> 00:00:29,883
 Our journey starts in Discover Liwa, a bilingual visitor storefront showcasing
 
 8
-00:00:22,639 --> 00:00:26,182
+00:00:29,883 --> 00:00:34,560
 Al Dhafra dates, Sadu weaving, raw Sidr honey, and Emirati gahwa. To maintain
 
 9
-00:00:26,182 --> 00:00:29,540
+00:00:34,560 --> 00:00:38,993
 strict scientific transparency, all ten producer profiles and transaction
 
 10
-00:00:29,540 --> 00:00:33,083
+00:00:38,993 --> 00:00:43,670
 histories in this prototype are fictional synthetic data anchored to verified
 
 11
-00:00:33,083 --> 00:00:36,670
+00:00:43,670 --> 00:00:48,404
 public Al Dhafra settlement coordinates — no live partnerships or real revenue
 
 12
-00:00:36,670 --> 00:00:37,223
+00:00:48,404 --> 00:00:49,134
 are claimed.
 
 13
-00:00:37,677 --> 00:00:41,210
+00:00:49,734 --> 00:00:54,397
 At a festival booth, a visitor scans the producer's QR code — here, Al Mirfa
 
 14
-00:00:41,210 --> 00:00:44,417
+00:00:54,397 --> 00:00:58,630
 Coastal Gahwa and Spice House — instantly stamping their Digital Liwa
 
 15
-00:00:44,417 --> 00:00:47,764
+00:00:58,630 --> 00:01:03,048
 Passport. No personal phone number or invasive tracking is required, and
 
 16
-00:00:47,764 --> 00:00:51,158
+00:01:03,048 --> 00:01:07,529
 follow-up reminders remain strictly opt-in with explicit visitor consent.
 
 17
-00:00:51,612 --> 00:00:54,732
+00:01:08,128 --> 00:01:12,246
 Weeks after the festival ends, switching to Post-Festival mode lets the
 
 18
-00:00:54,732 --> 00:00:57,895
+00:01:12,246 --> 00:01:16,421
 visitor place a one-click simulated repeat order directly for Al Mirfa's
 
 19
-00:00:57,895 --> 00:01:01,235
+00:01:16,421 --> 00:01:20,830
 in-stock Cardamom and Saffron Gahwa. The platform reconciles five units plus
 
 20
-00:01:01,235 --> 00:01:04,574
+00:01:20,830 --> 00:01:25,238
 estimated logistics to three hundred nineteen dirhams and twenty-five fils —
 
 21
-00:01:04,574 --> 00:01:08,002
+00:01:25,238 --> 00:01:29,763
 clearly labeled as a simulated prototype order with no real payment processed.
 
 22
-00:01:08,456 --> 00:01:11,777
+00:01:30,362 --> 00:01:34,746
 Now consider a commercial hospitality buyer requesting two hundred Emirati
 
 23
-00:01:11,777 --> 00:01:15,099
+00:01:34,746 --> 00:01:39,131
 date gift boxes within five days against a target budget of eight thousand
 
 24
-00:01:15,099 --> 00:01:18,241
+00:01:39,131 --> 00:01:43,278
 five hundred dirhams. Individual small family farms rarely hold enough
 
 25
-00:01:18,241 --> 00:01:21,697
+00:01:43,278 --> 00:01:47,840
 capacity to win bulk corporate contracts alone. LiwaLink Nexus pools regional
 
 26
-00:01:21,697 --> 00:01:23,627
+00:01:47,840 --> 00:01:50,388
 capacity through mathematical optimization.
 
 27
-00:01:24,082 --> 00:01:27,482
+00:01:50,988 --> 00:01:55,476
 Running the Google OR-Tools CBC Mixed-Integer Linear Program solves to global
 
 28
-00:01:27,482 --> 00:01:30,573
+00:01:55,476 --> 00:01:59,556
 optimality in under five milliseconds with zero constraint violations,
 
 29
-00:01:30,573 --> 00:01:33,884
+00:01:59,556 --> 00:02:03,927
 allocating two hundred boxes across five small local producers. Because the
 
 30
-00:01:33,884 --> 00:01:37,284
+00:02:03,927 --> 00:02:08,415
 cooperative plan totals nine thousand two hundred forty-seven dirhams — seven
 
 31
-00:01:37,284 --> 00:01:40,552
+00:02:08,415 --> 00:02:12,729
 hundred forty-seven dirhams above the target budget — the system raises an
 
 32
-00:01:40,552 --> 00:01:43,819
+00:02:12,729 --> 00:02:17,041
 explicit alert and blocks confirmation until the operator acknowledges the
 
 33
-00:01:43,819 --> 00:01:44,217
+00:02:17,041 --> 00:02:17,566
 variance.
 
 34
-00:01:44,671 --> 00:01:48,036
+00:02:18,166 --> 00:02:22,608
 On identical scenario inputs, LiwaLink Nexus compares the MILP solution
 
 35
-00:01:48,036 --> 00:01:51,447
+00:02:22,608 --> 00:02:27,110
 against single-supplier, lowest-price-first greedy, and equal-allocation
 
 36
-00:01:51,447 --> 00:01:54,858
+00:02:27,110 --> 00:02:31,613
 baselines. While greedy lowest-price concentrates one hundred percent of
 
 37
-00:01:54,858 --> 00:01:58,459
+00:02:31,613 --> 00:02:36,366
 volume in a single commercial packer with an HHI of one point zero, balanced
 
 38
-00:01:58,459 --> 00:02:02,155
+00:02:36,366 --> 00:02:41,245
 MILP lowers concentration to zero point two zero two across five small farms —
 
 39
-00:02:02,155 --> 00:02:05,708
+00:02:41,245 --> 00:02:45,935
 noting honestly that lower HHI measures reduced concentration, not complete
 
 40
-00:02:05,708 --> 00:02:06,988
+00:02:45,935 --> 00:02:47,624
 economic equity on its own.
 
 41
-00:02:07,442 --> 00:02:10,823
+00:02:48,223 --> 00:02:52,686
 Supply chains face real-world shocks. Here we simulate a sudden harvest and
 
 42
-00:02:10,823 --> 00:02:14,067
+00:02:52,686 --> 00:02:56,968
 cold-chain disruption making one confirmed producer unavailable, putting
 
 43
-00:02:14,067 --> 00:02:16,050
+00:02:56,968 --> 00:02:59,586
 forty-two committed date gift boxes at risk.
 
 44
-00:02:16,505 --> 00:02:20,006
+00:03:00,187 --> 00:03:04,808
 Instead of silently rewriting the confirmed order, the recovery engine locks
 
 45
-00:02:20,006 --> 00:02:23,555
+00:03:04,808 --> 00:03:09,493
 all one hundred fifty-eight unaffected boxes, re-optimizes only the forty-two
 
 46
-00:02:23,555 --> 00:02:26,918
+00:03:09,493 --> 00:03:13,932
 impacted units via CBC MILP, and reports exact deltas: two hundred of two
 
 47
-00:02:26,918 --> 00:02:30,373
+00:03:13,932 --> 00:03:18,492
 hundred boxes fulfilled, cost reduced by two hundred forty-one dirhams, and
 
 48
-00:02:30,373 --> 00:02:33,876
+00:03:18,492 --> 00:03:23,116
 small-producer participation shifting from five to four. Only after explicit
 
 49
-00:02:33,876 --> 00:02:37,239
+00:03:23,116 --> 00:03:27,555
 human approval does Plan Version Two commit to the immutable audit trail.
 
 50
-00:02:37,694 --> 00:02:41,295
+00:03:28,156 --> 00:03:32,909
 Inside the Business Copilot, local producers track live stock, gross margins,
 
 51
-00:02:41,295 --> 00:02:44,755
+00:03:32,909 --> 00:03:37,477
 incoming cooperative allocations, and prioritized next actions rather than
 
 52
-00:02:44,755 --> 00:02:47,981
+00:03:37,477 --> 00:03:41,735
 overwhelming charts. Producers can test festival surge scenarios on a
 
 53
-00:02:47,981 --> 00:02:51,395
+00:03:41,735 --> 00:03:46,241
 fourteen-day demand forecast with P10 to P90 uncertainty bands, evaluated
 
 54
-00:02:51,395 --> 00:02:54,667
+00:03:46,241 --> 00:03:50,560
 chronologically against seasonal-naive and moving-average baselines on
 
 55
-00:02:54,667 --> 00:02:55,883
+00:03:50,560 --> 00:03:52,166
 synthetic sales histories.
 
 56
-00:02:56,338 --> 00:02:59,514
+00:03:52,766 --> 00:03:56,958
 The bilingual Nexus Intelligence assistant connects directly to twelve
 
 57
-00:02:59,514 --> 00:03:02,598
+00:03:56,958 --> 00:04:01,029
 Pydantic-validated backend tools in both English and Arabic, running
 
 58
-00:03:02,598 --> 00:03:06,092
+00:04:01,029 --> 00:04:05,641
 deterministically with zero external LLM cost. Every allocation query exposes
 
 59
-00:03:06,092 --> 00:03:09,585
+00:04:05,641 --> 00:04:10,252
 live tool execution traces and creates a draft order that stays pending until
 
 60
-00:03:09,585 --> 00:03:11,218
+00:04:10,252 --> 00:04:12,408
 the user clicks Confirm Draft Order.
 
 61
-00:03:11,673 --> 00:03:15,202
+00:04:13,008 --> 00:04:17,667
 Switching to Arabic activates full right-to-left layout across Discover Liwa,
 
 62
-00:03:15,202 --> 00:03:18,595
+00:04:17,667 --> 00:04:22,145
 Business Copilot, and the Command Center, with localized solver telemetry,
 
 63
-00:03:18,595 --> 00:03:22,170
+00:04:22,145 --> 00:04:26,864
 baseline comparisons, and disruption workflows. At three hundred ninety pixels
 
 64
-00:03:22,170 --> 00:03:25,745
+00:04:26,864 --> 00:04:31,583
 mobile width, all navigation controls carry accessible Arabic labels with zero
 
 65
-00:03:25,745 --> 00:03:26,662
+00:04:31,583 --> 00:04:32,794
 horizontal overflow.
 
 66
-00:03:27,117 --> 00:03:30,714
+00:04:33,394 --> 00:04:38,142
 Finally, the Regional Command Center unites a MapLibre Al Dhafra digital twin
 
 67
-00:03:30,714 --> 00:03:34,359
+00:04:38,142 --> 00:04:42,954
 using straight-line Haversine distance estimates, transparent community impact
 
 68
-00:03:34,359 --> 00:03:37,910
+00:04:42,954 --> 00:04:47,641
 formulas covering HHI, Gini revenue distribution, and local value retention,
 
 69
-00:03:37,910 --> 00:03:41,555
+00:04:47,641 --> 00:04:52,453
 and a reproducible research validation dashboard — delivering a scientifically
 
 70
-00:03:41,555 --> 00:03:44,124
+00:04:52,453 --> 00:04:55,844
 defensible foundation for regional economic resilience.
 
 71
-00:03:44,579 --> 00:03:48,139
+00:04:56,444 --> 00:05:01,143
 LiwaLink Nexus. Built by The Elites for Tatweer Hackathon Edition Two,
 
 72
-00:03:48,139 --> 00:03:50,986
+00:05:01,143 --> 00:05:04,902
 Community Track. Beyond the festival. Beyond the season.

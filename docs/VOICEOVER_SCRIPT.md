@@ -2,7 +2,7 @@
 
 **Format:** 1920×1080 MP4 (30 fps, H.264 + AAC 192 kbps)  
 **Narrator Voice:** English Neural TTS (`en-US-AndrewNeural`)  
-**Total Runtime:** 231.4 seconds (3m 51s)  
+**Total Runtime:** 305.4 seconds (5m 05s — natural unhurried narration pace)  
 **Transparency Notice:** Explicitly discloses fictional Al Dhafra producer profiles, synthetic 180-day sales histories, and simulated commercial transactions; makes zero claims of live partnerships or real revenue.
 
 ---
