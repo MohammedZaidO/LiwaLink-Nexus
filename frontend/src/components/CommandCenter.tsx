@@ -575,7 +575,7 @@ export function CommandCenter() {
                                 {lang === "ar" ? a.producer_name_ar : a.producer_name_en}
                                 {a.is_small_producer && (
                                   <span className="ms-2 px-1.5 py-0.5 rounded bg-palm-900 text-palm-100 text-[10px]">
-                                    Small Local
+                                    {lang === "ar" ? "محلي صغير" : "Small Local"}
                                   </span>
                                 )}
                               </td>
@@ -593,7 +593,9 @@ export function CommandCenter() {
                         </tbody>
                       </table>
                       <p className="text-[10px] text-charcoal-400 mt-2">
-                        *Estimated straight-line (Haversine) distance, not actual road driving route.
+                        {lang === "ar"
+                          ? "*مسافة خط مستقيم تقديرية (هافرساين)، وليست مسار قيادة فعلي على الطرق."
+                          : "*Estimated straight-line (Haversine) distance, not actual road driving route."}
                       </p>
                     </div>
 
@@ -601,21 +603,21 @@ export function CommandCenter() {
                     <div className="bg-charcoal-900 border border-charcoal-800 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
                       <div>
                         <h3 className="text-xs font-semibold uppercase tracking-wider text-bronze-400 mb-2">
-                          MILP vs Simple Baselines
+                          {lang === "ar" ? "مقارنة MILP مع الخطوط المرجعية البسيطة" : "MILP vs Simple Baselines"}
                         </h3>
                         <table className="w-full text-[11px] font-mono">
                           <thead>
                             <tr className="border-b border-charcoal-800 text-charcoal-400">
-                              <th className="py-1.5 text-start">Strategy</th>
-                              <th className="py-1.5 text-end">Fulfilled</th>
-                              <th className="py-1.5 text-end">Cost (AED)</th>
-                              <th className="py-1.5 text-end">Small</th>
+                              <th className="py-1.5 text-start">{lang === "ar" ? "الاستراتيجية" : "Strategy"}</th>
+                              <th className="py-1.5 text-end">{lang === "ar" ? "الملبّى" : "Fulfilled"}</th>
+                              <th className="py-1.5 text-end">{lang === "ar" ? "التكلفة (درهم)" : "Cost (AED)"}</th>
+                              <th className="py-1.5 text-end">{lang === "ar" ? "الصغار" : "Small"}</th>
                               <th className="py-1.5 text-end">HHI</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-charcoal-800/60">
                             <tr className="text-palm-400 font-semibold">
-                              <td className="py-1.5">OR-Tools MILP</td>
+                              <td className="py-1.5">{lang === "ar" ? "مُحسِّن OR-Tools MILP" : "OR-Tools MILP"}</td>
                               <td className="py-1.5 text-end">{optResult.summary.fulfilled_units}</td>
                               <td className="py-1.5 text-end">{optResult.summary.total_cost_aed}</td>
                               <td className="py-1.5 text-end">{optResult.summary.small_producers_count}</td>
@@ -623,7 +625,17 @@ export function CommandCenter() {
                             </tr>
                             {optResult.baselines.map((b: any) => (
                               <tr key={b.strategy} className="text-charcoal-300">
-                                <td className="py-1.5">{b.strategy.replace(/_/g, " ")}</td>
+                                <td className="py-1.5">
+                                  {lang === "ar"
+                                    ? b.strategy === "lowest_price_first"
+                                      ? "الأقل سعراً أولاً"
+                                      : b.strategy === "equal_allocation"
+                                      ? "توزيع متساوٍ"
+                                      : b.strategy === "single_supplier"
+                                      ? "مورد واحد"
+                                      : b.strategy.replace(/_/g, " ")
+                                    : b.strategy.replace(/_/g, " ")}
+                                </td>
                                 <td className="py-1.5 text-end">{b.summary.fulfilled_units}</td>
                                 <td className="py-1.5 text-end">{b.summary.total_cost_aed}</td>
                                 <td className="py-1.5 text-end">{b.summary.small_producers_count}</td>
@@ -660,21 +672,24 @@ export function CommandCenter() {
                     {lang === "ar" ? "التعافي الذاتي من تعثر الموردين (مع سجل التدقيق والموافقة)" : "Autonomous Disruption Recovery & Audit Trail"}
                   </h2>
                   <p className="text-xs text-charcoal-300 mt-0.5">
-                    Preserves unaffected confirmed allocations, re-optimizes remaining demand via OR-Tools CBC MILP, and requires explicit human approval.
+                    {lang === "ar"
+                      ? "يحافظ على التخصيصات المؤكدة غير المتأثرة، ويعيد تحسين الطلب المتبقي عبر OR-Tools CBC MILP، ويتطلب موافقة بشرية صريحة."
+                      : "Preserves unaffected confirmed allocations, re-optimizes remaining demand via OR-Tools CBC MILP, and requires explicit human approval."}
                   </p>
                 </div>
 
                 {activeOrder ? (
                   <div className="flex flex-wrap items-center gap-2">
                     <select
-                      aria-label="Select producer to disrupt"
+                      aria-label={lang === "ar" ? "اختر المورد لمحاكاة التعثر" : "Select producer to disrupt"}
                       value={selectedDisruptProducer}
                       onChange={(e) => setSelectedDisruptProducer(e.target.value)}
                       className="px-3 py-2 rounded-lg bg-charcoal-950 border border-charcoal-700 text-xs text-white"
                     >
                       {activeOrder.allocations?.map((a: any) => (
                         <option key={a.producer_id} value={a.producer_id}>
-                          {a.producer_name_en} ({a.allocated_units} boxes)
+                          {lang === "ar" ? a.producer_name_ar : a.producer_name_en} ({a.allocated_units}{" "}
+                          {lang === "ar" ? "صندوق" : "boxes"})
                         </option>
                       ))}
                     </select>
@@ -689,7 +704,9 @@ export function CommandCenter() {
                   </div>
                 ) : (
                   <span className="text-xs font-mono text-bronze-400">
-                    Click &quot;{t("submitConfirmOrder")}&quot; above to activate disruption recovery.
+                    {lang === "ar"
+                      ? `اضغط «${t("submitConfirmOrder")}» أعلاه لتفعيل التعافي من التعثر.`
+                      : `Click "${t("submitConfirmOrder")}" above to activate disruption recovery.`}
                   </span>
                 )}
               </div>
