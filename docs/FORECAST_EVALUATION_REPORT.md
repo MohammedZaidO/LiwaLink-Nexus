@@ -1,6 +1,6 @@
 # LiwaLink Nexus — Demand Forecasting Evaluation Report
 
-**Generated:** 2026-12-15 12:14 UTC  
+**Generated:** 2026-12-15 12:33 UTC  
 **Validation Protocol:** Strict chronological 80/20 train/test split on 180-day reproducible synthetic daily sales histories (`is_synthetic=1`, `seed=42`). No random shuffling and zero future leakage.  
 **Models Evaluated:** `GradientBoostingRegressor` (with P10/P90 quantile uncertainty bands) vs. Seasonal-Naive (`t-7`) and 7-Day Moving Average baselines.
 

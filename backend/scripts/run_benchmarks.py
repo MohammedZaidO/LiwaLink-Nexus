@@ -124,14 +124,28 @@ def run_optimization_benchmarks(conn) -> str:
             excluded_producer_ids=sc["excluded"],
         )
 
-        # Measure baseline timing cleanly via identical call
         t_base = res["solver"]["runtime_ms"]
         baselines_by_name = {b["strategy"]: b for b in res["baselines"]}
 
         rows = [
-            ("Single-Supplier", baselines_by_name["single_supplier"]["summary"], 0, "< 0.5 ms (heuristic)"),
-            ("Lowest-Price-First", baselines_by_name["lowest_price_first"]["summary"], 0, "< 0.5 ms (greedy)"),
-            ("Equal Allocation", baselines_by_name["equal_allocation"]["summary"], 0, "< 0.5 ms (heuristic)"),
+            (
+                "Single-Supplier",
+                baselines_by_name["single_supplier"]["summary"],
+                baselines_by_name["single_supplier"]["constraint_violations_count"],
+                f"{baselines_by_name['single_supplier']['runtime_ms']:.3f} ms",
+            ),
+            (
+                "Lowest-Price-First",
+                baselines_by_name["lowest_price_first"]["summary"],
+                baselines_by_name["lowest_price_first"]["constraint_violations_count"],
+                f"{baselines_by_name['lowest_price_first']['runtime_ms']:.3f} ms",
+            ),
+            (
+                "Equal Allocation",
+                baselines_by_name["equal_allocation"]["summary"],
+                baselines_by_name["equal_allocation"]["constraint_violations_count"],
+                f"{baselines_by_name['equal_allocation']['runtime_ms']:.3f} ms",
+            ),
             (
                 "**Multi-Objective MILP (CBC)**",
                 res["summary"],
