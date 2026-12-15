@@ -14,7 +14,7 @@
 
 | Deliverable | Repository Path / Artifact |
 |---|---|
-| **1080p Narrated Demo Video** | `LiwaLink_Nexus_Milestone3_Demo_1080p.mp4` (attached to delivery message) |
+| **1080p Narrated Demo Video** | [YouTube Official Demo (5m 05s)](https://youtu.be/VkwoJ_pDQF4) & `LiwaLink_Nexus_Milestone3_Demo_1080p.mp4` |
 | **English Subtitles (SRT)** | `docs/LiwaLink_Nexus_Milestone3_Demo_1080p.srt` |
 | **Voice-Over Script** | `docs/VOICEOVER_SCRIPT.md` |
 | **Scientific Optimization Benchmark Report** | `docs/OPTIMIZATION_BENCHMARK_REPORT.md` (reproducible via `backend/scripts/run_benchmarks.py`) |
