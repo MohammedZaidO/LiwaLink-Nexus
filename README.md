@@ -7,7 +7,7 @@ The Elites | Tatweer Hackathon Edition 2 | Track 2: Community (*"From visitors t
 
 ## Official Product Demonstration & Live Access
 - **Official 1080p Narrated Demo Video (YouTube):** [Watch LiwaLink Nexus Milestone 3 Demo (5m 05s)](https://youtu.be/VkwoJ_pDQF4)
-- **Live Public Demo (Vercel):** *Importing from `main` (Root Directory: `frontend`, Framework: `Next.js`, zero env vars required)* — see [Vercel Deployment Guide](docs/VERCEL_DEPLOYMENT_GUIDE.md)
+- **Live Public Application (Vercel — No Login Required):** **[https://liwa-link-nexus.vercel.app/](https://liwa-link-nexus.vercel.app/)** — see [Vercel Deployment Guide](docs/VERCEL_DEPLOYMENT_GUIDE.md)
 - **Verified Full-Stack Fallback Tag:** [`v1.0.0-milestone3-fullstack`](https://github.com/MohammedZaidO/LiwaLink-Nexus/releases/tag/v1.0.0-milestone3-fullstack) (local/Render full `backend/` with OR-Tools + scikit-learn)
 
 > **Data Provenance:** All 10 Al Dhafra producer profiles, 8 SKU catalogs, 180-day sales histories (`seed=42`), and simulated visitor/commercial orders are fictional/synthetic prototype data anchored to verified public Al Dhafra settlement coordinates. No real payments, live partnerships, or real revenue are claimed.

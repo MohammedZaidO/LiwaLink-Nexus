@@ -4,7 +4,7 @@
 
 ## 1. Testing Access Link
 - **Local / Team Preview (active during session):** `http://localhost:3000` (see `README.md` for 2-command local startup; no login required; reset demo data anytime via `POST /api/admin/reset-demo`).
-- **Public Judge / External Tester URL:** *Pending deployment approval* — Option B (Devin App) requires a Devin organization account due to Devin's authenticating proxy; once Option A (**Vercel + Render free tier**) is approved, paste the public HTTPS URL here: `https://<pending-approval>`
+- **Public Judge / External Tester URL (Live, No Login Required):** **[https://liwa-link-nexus.vercel.app/](https://liwa-link-nexus.vercel.app/)** (each browser tab gets an isolated demo session; click **Reset** in the top bar anytime to start fresh)
 
 ---
 
