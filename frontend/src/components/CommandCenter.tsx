@@ -52,15 +52,26 @@ export function CommandCenter() {
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
   const [ackException, setAckException] = useState(false);
+  const [lastOptSignature, setLastOptSignature] = useState<string | null>(null);
 
-  const isOverBudget = optResult?.budget?.status === "over_budget";
-  const isPartial = (optResult?.summary?.unmet_units ?? 0) > 0;
-  const isInfeasible = Boolean(optResult && optResult.summary.fulfilled_units === 0);
-  const requiresAck = Boolean(optResult && (isOverBudget || isPartial) && !isInfeasible);
+  const currentSignature = JSON.stringify({
+    quantity,
+    deadline,
+    budget,
+    wCost,
+    wResilience,
+    wFairness,
+    prioritizeSmall,
+  });
+  const isPreviewStale = !optResult || lastOptSignature !== currentSignature;
+  const isOverBudget = !isPreviewStale && optResult?.budget?.status === "over_budget";
+  const isPartial = !isPreviewStale && (optResult?.summary?.unmet_units ?? 0) > 0;
+  const isInfeasible = !isPreviewStale && Boolean(optResult && optResult.summary.fulfilled_units === 0);
+  const requiresAck = !isPreviewStale && Boolean(optResult && (isOverBudget || isPartial) && !isInfeasible);
 
   useEffect(() => {
     setAckException(false);
-  }, [quantity, deadline, budget, wCost, wResilience, wFairness, prioritizeSmall]);
+  }, [currentSignature]);
 
   // Twin, Impact, Research state
   const [twinData, setTwinData] = useState<any | null>(null);
@@ -68,6 +79,7 @@ export function CommandCenter() {
   const [researchData, setResearchData] = useState<any | null>(null);
 
   async function runOptimization() {
+    const sig = currentSignature;
     setBusy(true);
     setAckException(false);
     try {
@@ -81,12 +93,21 @@ export function CommandCenter() {
         prioritize_small_liwa: prioritizeSmall,
       });
       setOptResult(res);
+      setLastOptSignature(sig);
     } finally {
       setBusy(false);
     }
   }
 
   async function submitConfirmedOrder() {
+    if (isPreviewStale) {
+      setBanner(
+        lang === "ar"
+          ? "تغيّرت المعاملات — يرجى إعادة تشغيل المُحسِّن قبل تأكيد الطلب."
+          : "Order parameters changed — re-run the optimizer before confirming the order."
+      );
+      return;
+    }
     if (isInfeasible) {
       setBanner(
         lang === "ar"
@@ -396,6 +417,17 @@ export function CommandCenter() {
                     {t("runOptimizer")}
                   </button>
 
+                  {optResult && isPreviewStale && (
+                    <div
+                      role="status"
+                      className="p-2.5 rounded-lg bg-charcoal-950 border border-bronze-500/40 text-[11px] text-bronze-300"
+                    >
+                      {lang === "ar"
+                        ? "تغيّرت المعاملات — أعد تشغيل المُحسِّن لتحديث المعاينة قبل التأكيد."
+                        : "Parameters changed — re-run the optimizer to refresh the preview before confirming."}
+                    </div>
+                  )}
+
                   {isInfeasible && (
                     <div
                       role="alert"
@@ -437,7 +469,7 @@ export function CommandCenter() {
 
                   <button
                     type="button"
-                    disabled={busy || isInfeasible || (requiresAck && !ackException)}
+                    disabled={busy || isPreviewStale || isInfeasible || (requiresAck && !ackException)}
                     onClick={submitConfirmedOrder}
                     className="w-full py-2.5 rounded-xl bg-palm-700 hover:bg-palm-600 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors"
                   >
