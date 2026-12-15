@@ -29,7 +29,27 @@
 
 ---
 
-## 3. External-User Session Recording Template (Pending Genuine Sessions)
+## 3. Qualitative External Participant Feedback (Recorded)
+
+> **Methodology & Integrity Note:** The feedback below represents genuine **qualitative impressions** gathered from two external participants outside the core development team. Participant roles, individual task completion counts, session durations, device/language breakdowns, and quantitative usability ratings were not formally recorded and are intentionally omitted rather than inferred.
+
+### Recorded Participants
+- **External Participants:** **Abdullah** and **Ubaid** *(two external participants; specific professional roles and Al Dhafra residency status not formally recorded)*
+
+### Summary of Qualitative Feedback
+- **Interface & Usability:** Both participants appreciated the clean, well-organized interface and overall presentation.
+- **Functionality & Automation:** Both responded positively to the demonstrated functionality, workflow automation, and potential operational efficiency.
+- **Perceived Workload Impact:** Participants felt that the demonstrated automation could reduce manual workload by more than half.
+- **Informal Network Support:** Both expressed willingness to support future development of the project through their personal/professional networks.
+
+### Scientific & Reporting Caveats
+- **Not a Measured Experimental Result:** The perceived reduction in manual workload (more than half) reflects participant intuition during demonstration, **not** a controlled time-motion study or measured experimental result.
+- **Model Performance Qualification:** Positive participant impressions of demonstrated model outputs **must not** be represented as 100% accuracy and do not replace formal optimization or forecast validation benchmarks (`docs/OPTIMIZATION_BENCHMARK_REPORT.md`, `docs/FORECAST_EVALUATION_REPORT.md`).
+- **No Commercial Commitment:** Informal willingness to help through personal networks is **not** a signed partnership, pilot contract, revenue commitment, or institutional endorsement.
+
+---
+
+## 4. Structured Session Recording Template (Pending Formal Timed Sessions)
 
 ### Session 1 — Visitor Journey
 | Field | Recorded Observation |
