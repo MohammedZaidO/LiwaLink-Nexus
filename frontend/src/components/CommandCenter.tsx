@@ -393,7 +393,7 @@ export function CommandCenter() {
                         {
                           label: lang === "ar" ? "التكلفة التقديرية" : "Est. Total Cost",
                           val: `AED ${optResult.summary.total_cost_aed.toLocaleString()}`,
-                          warn: optResult.solver.budget_status === "over_budget",
+                          warn: optResult.budget?.status === "over_budget",
                         },
                         {
                           label: lang === "ar" ? "المنتجون الصغار" : "Small Producers",
@@ -423,7 +423,7 @@ export function CommandCenter() {
                     </div>
 
                     {/* Explicit Budget Variance Banner */}
-                    {optResult.solver.budget_status === "over_budget" && (
+                    {optResult.budget?.status === "over_budget" && (
                       <div
                         role="alert"
                         className="p-3.5 rounded-xl bg-amber-950/60 border border-amber-500/60 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2"
@@ -432,8 +432,8 @@ export function CommandCenter() {
                           <AlertOctagon className="w-4 h-4 text-amber-400 shrink-0" />
                           <span>
                             {lang === "ar"
-                              ? `تجاوز الميزانية المستهدفة بمقدار ${Math.abs(optResult.solver.budget_variance_aed).toLocaleString()} درهم (التكلفة الإجمالية ${optResult.summary.total_cost_aed.toLocaleString()} درهم مقابل ميزانية ${optResult.solver.budget_aed.toLocaleString()} درهم شاملاً اللوجستيات).`
-                              : `Over target budget by AED ${Math.abs(optResult.solver.budget_variance_aed).toLocaleString()} (est. total AED ${optResult.summary.total_cost_aed.toLocaleString()} incl. logistics vs AED ${optResult.solver.budget_aed.toLocaleString()} target budget).`}
+                              ? `تجاوز الميزانية المستهدفة بمقدار ${Math.abs(optResult.budget.variance_aed).toLocaleString()} درهم (التكلفة الإجمالية ${optResult.summary.total_cost_aed.toLocaleString()} درهم مقابل ميزانية ${optResult.budget.budget_aed.toLocaleString()} درهم شاملاً اللوجستيات).`
+                              : `Over target budget by AED ${Math.abs(optResult.budget.variance_aed).toLocaleString()} (est. total AED ${optResult.summary.total_cost_aed.toLocaleString()} incl. logistics vs AED ${optResult.budget.budget_aed.toLocaleString()} target budget).`}
                           </span>
                         </div>
                         <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
