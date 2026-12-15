@@ -51,6 +51,16 @@ export function CommandCenter() {
   const [selectedDisruptProducer, setSelectedDisruptProducer] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
+  const [ackException, setAckException] = useState(false);
+
+  const isOverBudget = optResult?.budget?.status === "over_budget";
+  const isPartial = (optResult?.summary?.unmet_units ?? 0) > 0;
+  const isInfeasible = Boolean(optResult && optResult.summary.fulfilled_units === 0);
+  const requiresAck = Boolean(optResult && (isOverBudget || isPartial) && !isInfeasible);
+
+  useEffect(() => {
+    setAckException(false);
+  }, [quantity, deadline, budget, wCost, wResilience, wFairness, prioritizeSmall]);
 
   // Twin, Impact, Research state
   const [twinData, setTwinData] = useState<any | null>(null);
@@ -59,6 +69,7 @@ export function CommandCenter() {
 
   async function runOptimization() {
     setBusy(true);
+    setAckException(false);
     try {
       const res = await api.optimize({
         items: [{ product_id: "prod-sku-date-box", quantity }],
@@ -76,6 +87,22 @@ export function CommandCenter() {
   }
 
   async function submitConfirmedOrder() {
+    if (isInfeasible) {
+      setBanner(
+        lang === "ar"
+          ? "لا يمكن تأكيد طلب غير قابل للتلبية (0 وحدة متاحة ضمن الموعد النهائي)."
+          : "Cannot confirm an infeasible order (0 units fulfillable within the selected deadline)."
+      );
+      return;
+    }
+    if (requiresAck && !ackException) {
+      setBanner(
+        lang === "ar"
+          ? "يرجى تأكيد الموافقة الصريحة على تجاوز الميزانية أو التلبية الجزئية قبل اعتماد الطلب."
+          : "Explicit acknowledgment is required before confirming an over-budget or partially fulfilled allocation."
+      );
+      return;
+    }
     setBusy(true);
     try {
       const ord = await api.createOrder({
@@ -368,11 +395,51 @@ export function CommandCenter() {
                   >
                     {t("runOptimizer")}
                   </button>
+
+                  {isInfeasible && (
+                    <div
+                      role="alert"
+                      className="p-2.5 rounded-lg bg-red-950/60 border border-red-500/50 text-[11px] text-red-200"
+                    >
+                      {lang === "ar"
+                        ? "التخصيص غير قابل للتنفيذ (0 وحدة متاحة). قم بزيادة الموعد النهائي أو تعديل الكمية."
+                        : "Allocation is infeasible (0 units fulfillable). Increase the deadline or adjust quantity."}
+                    </div>
+                  )}
+
+                  {requiresAck && (
+                    <label className="flex items-start gap-2 p-2.5 rounded-lg bg-amber-950/50 border border-amber-500/50 text-[11px] text-amber-200 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={ackException}
+                        onChange={(e) => setAckException(e.target.checked)}
+                        className="mt-0.5 accent-amber-500 shrink-0"
+                      />
+                      <span>
+                        {lang === "ar"
+                          ? `أُقرّ صراحةً بالمضي قدمًا في هذا التخصيص المُحاكى رغم ${
+                              isOverBudget && isPartial
+                                ? `تجاوز الميزانية (${Math.abs(optResult.budget.variance_aed).toLocaleString()} درهم) والتلبية الجزئية (${optResult.summary.unmet_units} وحدة غير ملباة)`
+                                : isOverBudget
+                                ? `تجاوز الميزانية بمقدار ${Math.abs(optResult.budget.variance_aed).toLocaleString()} درهم`
+                                : `التلبية الجزئية (${optResult.summary.unmet_units} وحدة غير ملباة)`
+                            }.`
+                          : `I explicitly acknowledge proceeding with this simulated allocation despite ${
+                              isOverBudget && isPartial
+                                ? `being AED ${Math.abs(optResult.budget.variance_aed).toLocaleString()} over budget and ${optResult.summary.unmet_units} unmet unit(s)`
+                                : isOverBudget
+                                ? `being AED ${Math.abs(optResult.budget.variance_aed).toLocaleString()} over target budget`
+                                : `${optResult.summary.unmet_units} unmet unit(s)`
+                            }.`}
+                      </span>
+                    </label>
+                  )}
+
                   <button
                     type="button"
-                    disabled={busy}
+                    disabled={busy || isInfeasible || (requiresAck && !ackException)}
                     onClick={submitConfirmedOrder}
-                    className="w-full py-2.5 rounded-xl bg-palm-700 hover:bg-palm-600 text-white text-xs font-semibold transition-colors"
+                    className="w-full py-2.5 rounded-xl bg-palm-700 hover:bg-palm-600 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors"
                   >
                     {t("submitConfirmOrder")}
                   </button>
