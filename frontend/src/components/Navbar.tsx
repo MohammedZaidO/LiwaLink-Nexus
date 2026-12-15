@@ -51,16 +51,16 @@ export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
       >
         {t("prototypeNotice")}
       </div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-2 sm:px-6 h-16 flex items-center justify-between gap-1.5 sm:gap-3">
         {/* Brand */}
         <button
           type="button"
           onClick={() => onModeChange("visitor")}
           aria-label={t("brand")}
-          className="flex items-center gap-3 text-start shrink-0"
+          className="flex items-center gap-2 sm:gap-3 text-start shrink-0"
         >
           <div
-            className={`w-9 h-9 rounded-lg flex items-center justify-center font-display text-lg font-bold border ${
+            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center font-display text-base sm:text-lg font-bold border ${
               isDark
                 ? "bg-palm-900 border-bronze-500/40 text-bronze-400"
                 : "bg-palm-900 border-palm-800 text-sand-100"
@@ -73,7 +73,7 @@ export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
               {t("brand")}
             </div>
             <div
-              className={`text-[11px] mt-0.5 ${
+              className={`hidden xl:block text-[11px] mt-0.5 ${
                 isDark ? "text-charcoal-300" : "text-sand-700"
               }`}
             >
@@ -85,7 +85,7 @@ export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
         {/* Three Interconnected Experiences */}
         <nav
           aria-label="Primary experiences"
-          className={`flex items-center gap-1 p-1 rounded-xl border ${
+          className={`flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-xl border ${
             isDark
               ? "bg-charcoal-900 border-charcoal-800"
               : "bg-sand-100 border-sand-200"
@@ -101,7 +101,7 @@ export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
                 title={tab.label}
                 aria-current={active ? "page" : undefined}
                 onClick={() => onModeChange(tab.id)}
-                className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+                className={`flex items-center gap-1.5 px-2 sm:px-3 lg:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all ${
                   active
                     ? isDark
                       ? "bg-bronze-600 text-white shadow-sm"
@@ -112,20 +112,20 @@ export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
                 }`}
               >
                 {tab.icon}
-                <span className="hidden md:inline">{tab.label}</span>
+                <span className="hidden lg:inline">{tab.label}</span>
               </button>
             );
           })}
         </nav>
 
         {/* Actions: Nexus AI + Reset + Bilingual RTL Toggle */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={onOpenAgent}
             aria-label={t("navAgent")}
             title={t("navAgent")}
-            className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition-colors ${
+            className={`flex items-center gap-1.5 px-1.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition-colors ${
               isDark
                 ? "bg-palm-900/80 border-palm-700 text-sand-100 hover:bg-palm-800"
                 : "bg-bronze-100 border-bronze-400/50 text-sand-950 hover:bg-bronze-400/25"
@@ -141,21 +141,21 @@ export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
             disabled={resetting}
             title={lang === "ar" ? "إعادة ضبط جلسة المحاكاة المعزولة" : "Reset your isolated demo session"}
             aria-label={lang === "ar" ? "إعادة ضبط جلسة المحاكاة" : "Reset demo session"}
-            className={`flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium border transition-colors disabled:opacity-50 ${
+            className={`flex items-center gap-1 px-1.5 sm:px-2 py-1.5 rounded-lg text-xs font-medium border transition-colors disabled:opacity-50 ${
               isDark
                 ? "bg-charcoal-900 border-charcoal-700 text-charcoal-200 hover:bg-charcoal-800 hover:text-white"
                 : "bg-white border-sand-300 text-palm-900 hover:bg-sand-100"
             }`}
           >
             <RotateCcw className={`w-3.5 h-3.5 ${resetting ? "animate-spin" : ""}`} />
-            <span className="hidden lg:inline">{lang === "ar" ? "إعادة الضبط" : "Reset"}</span>
+            <span className="hidden xl:inline">{lang === "ar" ? "إعادة الضبط" : "Reset"}</span>
           </button>
 
           <button
             type="button"
             onClick={toggleLang}
             aria-label="Toggle language"
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
               isDark
                 ? "bg-charcoal-900 border-charcoal-700 text-sand-100 hover:bg-charcoal-800"
                 : "bg-white border-sand-300 text-palm-950 hover:bg-sand-100"

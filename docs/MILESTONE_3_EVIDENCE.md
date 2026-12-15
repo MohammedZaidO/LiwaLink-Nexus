@@ -8,7 +8,9 @@
 **License:** MIT Open Source (`LICENSE`)  
 **Pull Requests:**
 - **PR #1 (Merged):** https://github.com/MohammedZaidO/LiwaLink-Nexus/pull/1 — Milestone 3 working core
-- **PR #2 (Ready for merge approval):** https://github.com/MohammedZaidO/LiwaLink-Nexus/pull/2 — E2E regression fixes, over-budget/partial/infeasible confirmation governance, complete Arabic localization, scientific benchmarks, and Milestone 3 evidence package
+- **PR #2 (Merged):** https://github.com/MohammedZaidO/LiwaLink-Nexus/pull/2 — E2E regression fixes, over-budget/partial/infeasible confirmation governance, complete Arabic localization, scientific benchmarks, public-demo hardening, and Milestone 3 evidence package (`v1.0.0-milestone3-fullstack` fallback tag)
+- **PR #3 (Merged):** https://github.com/MohammedZaidO/LiwaLink-Nexus/pull/3 — Vercel-only serverless deployment (119 MB PuLP CBC + NumPy stack)
+- **PR #4:** https://github.com/MohammedZaidO/LiwaLink-Nexus/pull/4 — Live Vercel URL documentation, 320px–390px mobile navbar polish, and blocked-storage fallback
 
 ---
 
