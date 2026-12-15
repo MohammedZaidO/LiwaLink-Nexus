@@ -345,3 +345,24 @@ def test_e2e_regressions_repeat_order_and_disruption_participation(client: TestC
     dbody = disr.json()
     assert "small_producers_count" in dbody["original_summary"]
     assert "small_producers_delta" in dbody["deltas"]
+
+
+def test_public_demo_guard_headers_and_session_reset(client: TestClient):
+    h = client.get("/api/health", headers={"X-Demo-Session": "judge-alpha-01"})
+    assert h.status_code == 200
+    assert h.headers.get("x-content-type-options") == "nosniff"
+    assert h.headers.get("x-frame-options") == "DENY"
+
+    # Reset demo echoes session id cleanly
+    r = client.post("/api/admin/reset-demo", headers={"X-Demo-Session": "judge-alpha-01"})
+    assert r.status_code == 200
+    assert r.json()["session_id"] == "judge-alpha-01"
+
+    # Oversized payload rejected with 413
+    oversized = client.post(
+        "/api/agent/chat",
+        headers={"Content-Length": "200000"},
+        content="{}",
+    )
+    assert oversized.status_code == 413
+

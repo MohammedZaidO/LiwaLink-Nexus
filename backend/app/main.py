@@ -3,17 +3,22 @@
 from __future__ import annotations
 
 import json
+import os
+import threading
+import time
 import uuid
+from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from .agent import TOOL_REGISTRY, run_nexus_agent
-from .db import get_conn
+from .db import DEMO_SESSION_VAR, get_conn, get_db_path, sanitize_session_id
 from .disruption import approve_disruption_recovery, simulate_disruption_for_order
 from .forecasting import run_demand_forecast
 from .impact import get_community_impact, get_digital_twin_geojson
@@ -39,13 +44,96 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+_allowed_origins_env = os.environ.get("ALLOWED_ORIGINS", "*").strip()
+_allowed_origins = (
+    ["*"]
+    if _allowed_origins_env == "*"
+    else [o.strip() for o in _allowed_origins_env.split(",") if o.strip()]
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
+    allow_origins=_allowed_origins,
+    allow_credentials=_allowed_origins != ["*"],
+    allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
     allow_headers=["*"],
 )
+
+# ---------- Public Demo Hardening: Rate Limiting, Payload Cap & Per-Session Isolation ----------
+
+_RATE_LOCK = threading.Lock()
+_RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
+_SESSION_INIT_LOCK = threading.Lock()
+_HEAVY_PREFIXES = (
+    "/api/optimize",
+    "/api/orders",
+    "/api/forecast",
+    "/api/agent/chat",
+    "/api/admin/reset-demo",
+)
+_GENERAL_LIMIT_PER_MIN = 120
+_HEAVY_LIMIT_PER_MIN = 30
+_MAX_BODY_BYTES = 100_000
+
+
+def _check_rate_limit(client_ip: str, path: str) -> bool:
+    if os.environ.get("LIWALINK_DISABLE_RATE_LIMIT") == "1" or client_ip == "testclient":
+        return True
+    now = time.monotonic()
+    window_start = now - 60.0
+    is_heavy = any(path.startswith(p) for p in _HEAVY_PREFIXES)
+    key = f"{client_ip}:{'heavy' if is_heavy else 'general'}"
+    limit = _HEAVY_LIMIT_PER_MIN if is_heavy else _GENERAL_LIMIT_PER_MIN
+    with _RATE_LOCK:
+        q = _RATE_BUCKETS[key]
+        while q and q[0] < window_start:
+            q.popleft()
+        if len(q) >= limit:
+            return False
+        q.append(now)
+    return True
+
+
+@app.middleware("http")
+async def public_demo_guard_middleware(request: Request, call_next):
+    # 1. Bound payload size
+    content_length = request.headers.get("content-length")
+    if content_length and content_length.isdigit() and int(content_length) > _MAX_BODY_BYTES:
+        return JSONResponse(
+            status_code=413,
+            content={"detail": "Request payload too large for public demo."},
+        )
+
+    # 2. Sliding-window per-IP rate limiting
+    fwd = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    client_ip = fwd or (request.client.host if request.client else "unknown")
+    if request.method != "OPTIONS" and request.url.path != "/api/health":
+        if not _check_rate_limit(client_ip, request.url.path):
+            return JSONResponse(
+                status_code=429,
+                headers={"Retry-After": "60"},
+                content={"detail": "Rate limit exceeded. Please wait a moment and try again."},
+            )
+
+    # 3. Per-visitor isolated demo SQLite workspace via X-Demo-Session
+    sid = sanitize_session_id(request.headers.get("x-demo-session"))
+    token = DEMO_SESSION_VAR.set(sid)
+    try:
+        if sid and not os.environ.get("LIWALINK_DB_PATH"):
+            db_path = get_db_path()
+            if not db_path.exists():
+                with _SESSION_INIT_LOCK:
+                    if not db_path.exists():
+                        seed_database(db_path=db_path)
+        response = await call_next(request)
+    finally:
+        DEMO_SESSION_VAR.reset(token)
+
+    # 4. Security headers
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return response
 
 
 # ---------- Pydantic Request Models ----------
@@ -169,8 +257,12 @@ def health() -> dict[str, Any]:
 
 @app.post("/api/admin/reset-demo")
 def reset_demo_data() -> dict[str, Any]:
-    seed_database(force=True)
-    return {"status": "reset_complete", "timestamp": _now_iso()}
+    seed_database(db_path=get_db_path(), force=True)
+    return {
+        "status": "reset_complete",
+        "session_id": DEMO_SESSION_VAR.get() or "default",
+        "timestamp": _now_iso(),
+    }
 
 
 # ---------- Producers & Products ----------

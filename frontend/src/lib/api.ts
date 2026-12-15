@@ -1,10 +1,30 @@
 /* Typed API client for LiwaLink Nexus FastAPI backend (proxied via /api/*). */
 
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
+
+export function getDemoSessionId(): string {
+  if (typeof window === "undefined") return "";
+  const key = "liwalink_demo_session";
+  let sid = window.sessionStorage.getItem(key);
+  if (!sid) {
+    const rand =
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID().replace(/-/g, "").slice(0, 12)
+        : Math.random().toString(36).slice(2, 14);
+    sid = `demo-${rand}`;
+    window.sessionStorage.setItem(key, sid);
+  }
+  return sid;
+}
+
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
+  const sid = getDemoSessionId();
+  const url = API_BASE ? `${API_BASE}${path}` : path;
+  const res = await fetch(url, {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      ...(sid ? { "X-Demo-Session": sid } : {}),
       ...(init?.headers || {}),
     },
     cache: "no-store",

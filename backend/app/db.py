@@ -8,19 +8,58 @@ duplicate order creation.
 from __future__ import annotations
 
 import os
+import re
 import sqlite3
 from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Iterator
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "data" / "liwalink_nexus.db"
+SESSIONS_DIR = DEFAULT_DB_PATH.parent / "sessions"
+MAX_DEMO_SESSIONS = 50
+_SESSION_RE = re.compile(r"^[a-zA-Z0-9_-]{4,40}$")
+
+DEMO_SESSION_VAR: ContextVar[str | None] = ContextVar("demo_session_id", default=None)
+
+
+def sanitize_session_id(raw: str | None) -> str | None:
+    if not raw:
+        return None
+    s = raw.strip()
+    return s if _SESSION_RE.match(s) else None
+
+
+def _prune_old_sessions(keep_name: str) -> None:
+    if not SESSIONS_DIR.exists():
+        return
+    dbs = sorted(SESSIONS_DIR.glob("*.db"), key=lambda p: p.stat().st_mtime, reverse=True)
+    for stale in dbs[MAX_DEMO_SESSIONS:]:
+        if stale.name == keep_name:
+            continue
+        for suffix in ("", "-wal", "-shm"):
+            target = stale.parent / f"{stale.name}{suffix}"
+            try:
+                target.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 
 def get_db_path() -> Path:
     env_path = os.environ.get("LIWALINK_DB_PATH")
-    path = Path(env_path) if env_path else DEFAULT_DB_PATH
-    path.parent.mkdir(parents=True, exist_ok=True)
-    return path
+    if env_path:
+        path = Path(env_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return path
+    sid = DEMO_SESSION_VAR.get()
+    if sid:
+        SESSIONS_DIR.mkdir(parents=True, exist_ok=True)
+        path = SESSIONS_DIR / f"{sid}.db"
+        if not path.exists():
+            _prune_old_sessions(path.name)
+        return path
+    DEFAULT_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    return DEFAULT_DB_PATH
 
 
 def connect(db_path: Path | None = None) -> sqlite3.Connection:
