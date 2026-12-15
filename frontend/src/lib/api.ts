@@ -2,19 +2,29 @@
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 
+let _fallbackSessionId = "";
+
 export function getDemoSessionId(): string {
   if (typeof window === "undefined") return "";
   const key = "liwalink_demo_session";
-  let sid = window.sessionStorage.getItem(key);
-  if (!sid) {
+  const gen = () => {
     const rand =
       typeof crypto !== "undefined" && "randomUUID" in crypto
         ? crypto.randomUUID().replace(/-/g, "").slice(0, 12)
         : Math.random().toString(36).slice(2, 14);
-    sid = `demo-${rand}`;
-    window.sessionStorage.setItem(key, sid);
+    return `demo-${rand}`;
+  };
+  try {
+    let sid = window.sessionStorage.getItem(key);
+    if (!sid) {
+      sid = gen();
+      window.sessionStorage.setItem(key, sid);
+    }
+    return sid;
+  } catch {
+    if (!_fallbackSessionId) _fallbackSessionId = gen();
+    return _fallbackSessionId;
   }
-  return sid;
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
