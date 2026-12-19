@@ -291,7 +291,10 @@ def _solve_milp_plan(
     """Solve exact MILP for cooperative or single-producer allocation using COIN-OR CBC."""
     t0 = time.perf_counter()
     pool = [c for c in eligible if single_producer_id is None or c["producer_id"] == single_producer_id]
-    req_by_sku = {it["product_id"]: int(it["quantity"]) for it in items}
+    req_by_sku: dict[str, int] = {}
+    for it in items:
+        sku = it["product_id"]
+        req_by_sku[sku] = req_by_sku.get(sku, 0) + int(it["quantity"])
     total_requested = sum(req_by_sku.values())
     locked = locked_allocations or {}
 
@@ -590,6 +593,13 @@ def compile_opportunity(
     lead_time_penalty_days: int = 0,
 ) -> dict[str, Any]:
     """Compile a commercial buyer request into cooperative opportunity intelligence."""
+    # Aggregate duplicate product lines deterministically before planning
+    merged_qty: dict[str, int] = {}
+    for it in items:
+        sku = it["product_id"]
+        merged_qty[sku] = merged_qty.get(sku, 0) + int(it["quantity"])
+    items = [{"product_id": sku, "quantity": qty} for sku, qty in merged_qty.items()]
+
     budget_fils = int(round(budget_aed * 100)) if budget_aed is not None else None
     total_requested = sum(int(it["quantity"]) for it in items)
     product_ids = [it["product_id"] for it in items]
