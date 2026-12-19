@@ -25,13 +25,14 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { OpportunityCompilerPanel } from "./OpportunityCompilerPanel";
 
 const DigitalTwinMap = dynamic(
   () => import("./DigitalTwinMap").then((m) => m.DigitalTwinMap),
   { ssr: false }
 );
 
-type SubTab = "optimizer" | "twin" | "impact" | "research";
+type SubTab = "optimizer" | "compiler" | "twin" | "impact" | "research";
 
 export function CommandCenter() {
   const { lang, t } = useLang();
@@ -258,6 +259,11 @@ export function CommandCenter() {
           <div className="flex flex-wrap gap-1.5 bg-charcoal-900 p-1 rounded-xl border border-charcoal-800">
             {[
               { id: "optimizer" as SubTab, label: t("tabOptimizer"), icon: <Cpu className="w-3.5 h-3.5" /> },
+              {
+                id: "compiler" as SubTab,
+                label: lang === "ar" ? "مُترجم الفرص والمرونة" : "Opportunity Compiler",
+                icon: <ShieldCheck className="w-3.5 h-3.5" />,
+              },
               { id: "twin" as SubTab, label: t("tabTwin"), icon: <Globe className="w-3.5 h-3.5" /> },
               { id: "impact" as SubTab, label: t("tabImpact"), icon: <BarChart3 className="w-3.5 h-3.5" /> },
               { id: "research" as SubTab, label: t("tabResearch"), icon: <FlaskConical className="w-3.5 h-3.5" /> },
@@ -855,6 +861,8 @@ export function CommandCenter() {
         )}
 
         {/* ==================== TAB 2: REGIONAL ECONOMIC DIGITAL TWIN ==================== */}
+        {subTab === "compiler" && <OpportunityCompilerPanel />}
+
         {subTab === "twin" && twinData && (
           <div className="space-y-5">
             <DigitalTwinMap data={twinData} />
