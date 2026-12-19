@@ -12,7 +12,8 @@ const DICT = {
     navBusiness: "Business Copilot",
     navCommand: "Regional Command Center",
     navAgent: "Nexus AI",
-    prototypeNotice: "Simulated Prototype • No Real Payments • Synthetic Producer & Sales Data",
+    prototypeNotice:
+      "Evaluation Workspace — Working Software MVP • Synthetic producer & procurement reference dataset (illustrative commercial scenarios).",
     // Visitor
     visitorHeroTitle: "Turn a Liwa visit into year-round opportunity.",
     visitorHeroSub:
@@ -35,7 +36,7 @@ const DICT = {
     coffee_spices: "Gahwa & Spices",
     experiences: "Off-Season Experiences",
     whyRecommended: "Why recommended",
-    orderSimulatedBtn: "Place Simulated Order",
+    orderSimulatedBtn: "Place Reference Order",
     offSeasonBadge: "Year-Round / Off-Season",
     // Business Copilot
     bizTitle: "Nexus Business Copilot",
@@ -51,14 +52,14 @@ const DICT = {
     saveInventory: "Save",
     // Command Center
     cmdTitle: "Nexus Regional Command Center",
-    cmdSub: "Al Dhafra economic digital twin, OR-Tools MILP cooperative optimization, autonomous disruption recovery, and scientific validation.",
-    tabOptimizer: "Optimizer & Disruption Recovery",
-    tabTwin: "Economic Digital Twin",
-    tabImpact: "Community Impact",
+    cmdSub: "Al Dhafra Regional Economic Opportunity Compiler, COIN-OR CBC cooperative optimization, independent constraint validation, and supply network resilience.",
+    tabOptimizer: "Cooperative Optimizer",
+    tabTwin: "Regional Digital Twin",
+    tabImpact: "Economic Impact",
     tabResearch: "Research & Validation",
-    runOptimizer: "Run OR-Tools MILP",
-    submitConfirmOrder: "Submit & Confirm Simulated Order",
-    simulateDisruption: "Simulate Producer Unavailable",
+    runOptimizer: "Run Cooperative MILP",
+    submitConfirmOrder: "Confirm Procurement Scenario",
+    simulateDisruption: "Run Supply Network Stress Test",
     approveRevised: "Approve Revised Plan",
     rejectRevised: "Reject Plan",
     // Agent
@@ -75,7 +76,8 @@ const DICT = {
     navBusiness: "مساعد الأعمال",
     navCommand: "مركز القيادة الإقليمي",
     navAgent: "ذكاء نكسس",
-    prototypeNotice: "نموذج محاكاة أولي • لا مدفوعات حقيقية • بيانات منتجين ومبيعات تركيبية",
+    prototypeNotice:
+      "مساحة التقييم — منتج برمجي عامل • بيانات مرجعية محاكاة للمنتجين والمشتريات (سيناريوهات تجارية توضيحية).",
     visitorHeroTitle: "حوّل زيارة ليوا إلى فرص اقتصادية مستدامة طوال العام.",
     visitorHeroSub:
       "اكتشف مزارع نخيل الظفرة والأسر المنتجة والحرفيين. امسح رمز QR لحفظ المنتجين في جواز ليوا الرقمي وإعادة الطلب بعد عودتك للمنزل.",

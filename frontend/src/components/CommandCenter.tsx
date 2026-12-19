@@ -36,7 +36,7 @@ type SubTab = "optimizer" | "compiler" | "twin" | "impact" | "research";
 
 export function CommandCenter() {
   const { lang, t } = useLang();
-  const [subTab, setSubTab] = useState<SubTab>("optimizer");
+  const [subTab, setSubTab] = useState<SubTab>("compiler");
 
   // Optimizer state (Scenario B Core)
   const [quantity, setQuantity] = useState(200);
@@ -258,12 +258,12 @@ export function CommandCenter() {
 
           <div className="flex flex-wrap gap-1.5 bg-charcoal-900 p-1 rounded-xl border border-charcoal-800">
             {[
-              { id: "optimizer" as SubTab, label: t("tabOptimizer"), icon: <Cpu className="w-3.5 h-3.5" /> },
               {
                 id: "compiler" as SubTab,
                 label: lang === "ar" ? "مُترجم الفرص والمرونة" : "Opportunity Compiler",
                 icon: <ShieldCheck className="w-3.5 h-3.5" />,
               },
+              { id: "optimizer" as SubTab, label: t("tabOptimizer"), icon: <Cpu className="w-3.5 h-3.5" /> },
               { id: "twin" as SubTab, label: t("tabTwin"), icon: <Globe className="w-3.5 h-3.5" /> },
               { id: "impact" as SubTab, label: t("tabImpact"), icon: <BarChart3 className="w-3.5 h-3.5" /> },
               { id: "research" as SubTab, label: t("tabResearch"), icon: <FlaskConical className="w-3.5 h-3.5" /> },
@@ -896,7 +896,7 @@ export function CommandCenter() {
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               {[
-                { label: "Local Producer Revenue (Sim.)", val: `AED ${impactData.recorded_simulated_kpis.local_producer_revenue_aed.toLocaleString()}` },
+                { label: "Projected Procurement Value (Ref.)", val: `AED ${impactData.recorded_simulated_kpis.local_producer_revenue_aed.toLocaleString()}` },
                 { label: "Participating Producers", val: `${impactData.recorded_simulated_kpis.participating_producers} / ${impactData.recorded_simulated_kpis.total_registered_producers}` },
                 { label: "Post-Festival Order Share", val: `${Math.round(impactData.recorded_simulated_kpis.post_festival_order_share * 100)}%` },
                 { label: "Repeat-Purchase Rate", val: `${Math.round(impactData.recorded_simulated_kpis.repeat_purchase_rate * 100)}%` },

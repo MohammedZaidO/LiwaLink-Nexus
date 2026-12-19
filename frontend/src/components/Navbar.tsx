@@ -139,8 +139,8 @@ export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
             type="button"
             onClick={handleResetSession}
             disabled={resetting}
-            title={lang === "ar" ? "إعادة ضبط جلسة المحاكاة المعزولة" : "Reset your isolated demo session"}
-            aria-label={lang === "ar" ? "إعادة ضبط جلسة المحاكاة" : "Reset demo session"}
+            title={lang === "ar" ? "إعادة ضبط مساحة التقييم المعزولة" : "Reset Evaluation Workspace"}
+            aria-label={lang === "ar" ? "إعادة ضبط مساحة التقييم" : "Reset Evaluation Workspace"}
             className={`flex items-center gap-1 px-1.5 sm:px-2 py-1.5 rounded-lg text-xs font-medium border transition-colors disabled:opacity-50 ${
               isDark
                 ? "bg-charcoal-900 border-charcoal-700 text-charcoal-200 hover:bg-charcoal-800 hover:text-white"

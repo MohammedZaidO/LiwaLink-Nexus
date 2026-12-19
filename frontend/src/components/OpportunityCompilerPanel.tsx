@@ -67,10 +67,10 @@ export function OpportunityCompilerPanel() {
   const { lang } = useLang();
   const isAr = lang === "ar";
 
-  const [presetId, setPresetId] = useState<PresetId>("uplift350");
-  const [items, setItems] = useState<{ product_id: string; quantity: number }[]>(PRESETS[1].items);
-  const [deadline, setDeadline] = useState<number>(PRESETS[1].deadline);
-  const [budget, setBudget] = useState<number>(PRESETS[1].budget);
+  const [presetId, setPresetId] = useState<PresetId>("bom180");
+  const [items, setItems] = useState<{ product_id: string; quantity: number }[]>(PRESETS[2].items);
+  const [deadline, setDeadline] = useState<number>(PRESETS[2].deadline);
+  const [budget, setBudget] = useState<number>(PRESETS[2].budget);
   const [hardBudget, setHardBudget] = useState<boolean>(true);
   const [smallOnly, setSmallOnly] = useState<boolean>(false);
   const [excludedIds, setExcludedIds] = useState<string[]>([]);
@@ -160,19 +160,6 @@ export function OpportunityCompilerPanel() {
 
   return (
     <div className="space-y-6">
-      {/* Explicit Synthetic Data & Analytical Provenance Banner */}
-      <div className="rounded-xl border border-bronze-500/40 bg-bronze-500/10 px-4 py-3 text-xs text-sand-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <span className="font-semibold text-bronze-300 uppercase tracking-wider">
-            {isAr ? "بيانات تجريبية محاكاة" : "Simulated Prototype Scenario Data"}
-          </span>{" "}
-          —{" "}
-          {isAr
-            ? "جميع خطط التخصيص وقيم المشتريات التقديرية وشهادة المرونة محسوبة رياضياً عبر COIN-OR CBC على بيانات منتجين محاكاة في الظفرة ولا تمثل معاملات تجارية فعلية."
-            : "All allocations, simulated procurement values, and resilience certificates are computed deterministically via COIN-OR CBC MILP on synthetic Al Dhafra producer catalogs — no actual commercial transactions."}
-        </div>
-      </div>
-
       {/* Step 1: Select or Customize Commercial Procurement Opportunity */}
       <div className="rounded-2xl bg-charcoal-900 border border-charcoal-800 p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -180,13 +167,13 @@ export function OpportunityCompilerPanel() {
             <h2 className="font-display text-lg font-semibold text-white flex items-center gap-2">
               <Layers className="w-4 h-4 text-bronze-400 shrink-0" />
               {isAr
-                ? "مُترجم الفرص الاقتصادية الإقليمية وشهادة المرونة التعاونية"
-                : "Regional Economic Opportunity Compiler & Resilience Certificate"}
+                ? "مُترجم الفرص الاقتصادية الإقليمية وتقييم المرونة التعاونية"
+                : "Regional Economic Opportunity Compiler & Cooperative Resilience Assessment"}
             </h2>
             <p className="text-xs text-charcoal-300 mt-0.5">
               {isAr
-                ? "اختبر جدوى المشتريات الفردية مقابل التعاونية، والتحقق المستقل من القيود، واختبار تعطل الموردين N-1، وبوابة الاعتماد البشري."
-                : "Compare individual vs. cooperative feasibility, inspect independent raw-SQLite constraint validation, test N-1 supplier failures, and require human approval."}
+                ? "بيانات مرجعية • تحسين COIN-OR CBC • مقارنة الجدوى الفردية مقابل التعاونية، التحقق المستقل من القيود، اختبار ضغط شبكة الموردين N-1، واعتماد بشري إلزامي."
+                : "Reference Dataset • COIN-OR CBC MILP • Compare individual vs. cooperative feasibility, inspect independent constraint validation, run N-1 supply network stress tests, and require human approval."}
             </p>
           </div>
           <button
@@ -437,8 +424,8 @@ export function OpportunityCompilerPanel() {
           {/* Step 4 & 5: Plan Mode Selector + Allocation Table + Interactive Disruption Trigger */}
           <div className="rounded-2xl bg-charcoal-900 border border-charcoal-800 p-4 sm:p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <h3 className="font-semibold text-white text-sm">
-                {isAr ? "التخصيص التعاوني ومحاكاة تعطل الموردين" : "Cooperative Allocation & Live Disruption Simulator"}
+                <h3 className="font-semibold text-white text-sm">
+                {isAr ? "التخصيص التعاوني واختبار ضغط شبكة الموردين" : "Cooperative Allocation & Supply Network Stress Test"}
               </h3>
               <div className="flex flex-wrap gap-1.5">
                 {(["primary", "cost_minimized", "balanced", "max_participation"] as const).map((m) => (
@@ -467,7 +454,7 @@ export function OpportunityCompilerPanel() {
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-red-500/15 border border-red-500/40 px-3 py-2 text-xs text-red-200">
                 <span>
                   <Zap className="w-3.5 h-3.5 inline me-1" />
-                  {isAr ? "الموردون المعطلون حالياً:" : "Simulated Disrupted Suppliers:"}{" "}
+                  {isAr ? "الموردون المستبعدون في اختبار الضغط:" : "Excluded Suppliers (Stress Test):"} {" "}
                   <span className="font-mono">{excludedIds.join(", ")}</span>
                 </span>
                 <button
@@ -525,7 +512,7 @@ export function OpportunityCompilerPanel() {
                             onClick={() => toggleDisruptedProducer(a.producer_id)}
                             className="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-200 text-[11px]"
                           >
-                            {isAr ? "محاكاة تعطل" : "Simulate Outage"}
+                            {isAr ? "اختبار فقدان المورد" : "Stress Test Loss"}
                           </button>
                         </td>
                       </tr>
@@ -541,7 +528,7 @@ export function OpportunityCompilerPanel() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <h3 className="font-semibold text-white text-sm flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                {isAr ? "شهادة المرونة التعاونية (تحليل N-1 و N-2)" : "Cooperative Resilience Certificate (N-1 & N-2 Analysis)"}
+                {isAr ? "تقييم المرونة التعاونية (تحليل N-1 و N-2)" : "Cooperative Resilience Assessment (N-1 & N-2 Stress Analysis)"}
               </h3>
               <span className="text-[11px] font-mono text-charcoal-400">
                 {isAr ? "هامش الميزانية:" : "Budget Headroom:"}{" "}
@@ -551,7 +538,9 @@ export function OpportunityCompilerPanel() {
               </span>
             </div>
 
-            <p className="text-[11px] text-charcoal-400 italic">{cert.analytical_disclaimer}</p>
+            <p className="text-[11px] text-charcoal-400 italic">
+              {cert.analytical_disclaimer} N-1 pass rate = percentage of active allocated suppliers ({cert.n_minus_1_resilience.tested_active_suppliers}) whose individual loss still allows full requested order recovery under hard constraints.
+            </p>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -612,8 +601,8 @@ export function OpportunityCompilerPanel() {
               />
               <span>
                 {isAr
-                  ? "أؤكد مراجعة نتائج التحقق المستقل وشهادة المرونة N-1 وأي عجز جزئي أو تعطل موردين محاكى قبل اعتماد هذه الخطة."
-                  : "I confirm I have reviewed the independent validation check, N-1 resilience certificate, and any partial fulfilment or disruption recovery deltas before approving this simulated plan."}
+                  ? "أؤكد مراجعة نتائج التحقق المستقل وتقييم المرونة N-1 وأي عجز جزئي أو فروق استرداد قبل اعتماد سيناريو المشتريات المرجعي هذا."
+                  : "I confirm I have reviewed independent constraint validation, N-1 resilience assessment, and any partial fulfilment or recovery deltas before approving this reference procurement scenario."}
               </span>
             </label>
             <div className="flex flex-wrap items-center gap-2">
@@ -634,7 +623,7 @@ export function OpportunityCompilerPanel() {
               </button>
               {decisionStatus === "approved" && (
                 <span className="text-xs font-semibold text-emerald-400">
-                  {isAr ? "✓ تم تسجيل الاعتماد البشري للخطة المحاكاة" : "✓ Human approval recorded for simulated plan"}
+                  {isAr ? "✓ تم تسجيل الاعتماد البشري لسيناريو المشتريات المرجعي" : "✓ Human approval recorded for reference procurement scenario"}
                 </span>
               )}
               {decisionStatus === "rejected" && (
