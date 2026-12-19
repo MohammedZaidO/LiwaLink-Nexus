@@ -808,7 +808,16 @@ def compile_opportunity(
                 })
 
     # 4. 12 Advanced Economic Features (computed deterministically from DB/model)
-    eff_capacity = sum(c["net_capacity"] for c in eligible)
+    by_prod_eff: dict[str, list[dict[str, Any]]] = {}
+    for c in eligible:
+        by_prod_eff.setdefault(c["producer_id"], []).append(c)
+    eff_capacity = sum(
+        min(
+            sum(c["net_capacity"] for c in p_cands),
+            max(0, int(p_cands[0]["producer_max_total_capacity"]) - int(p_cands[0]["producer_committed_units"])),
+        )
+        for p_cands in by_prod_eff.values()
+    )
     gross_cap_total = sum(c["gross_capacity"] for c in eligible)
     committed_total = sum(c["committed_units"] for c in eligible)
     allocs = primary_plan["allocations"]
