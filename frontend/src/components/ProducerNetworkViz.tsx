@@ -32,6 +32,7 @@ export function ProducerNetworkViz() {
         </span>
       </div>
 
+      <div dir="ltr">
       <svg
         viewBox="0 0 560 334"
         role="img"
@@ -75,7 +76,7 @@ export function ProducerNetworkViz() {
               strokeWidth="1"
             />
             <circle cx="22" cy={p.y} r="4" fill="#CCA06B" className="liwa-node-pulse" />
-            <text x="33" y={p.y + 4} fill="#F6EFE4" fontSize="10.5" fontFamily="sans-serif">
+            <text x="33" y={p.y + 4} fill="#F6EFE4" fontSize="10.5" fontFamily="sans-serif" textAnchor="start">
               {p.label}
             </text>
             <text x="155" y={p.y + 4} fill="#CCA06B" fontSize="10" fontFamily="monospace" textAnchor="end">
@@ -151,6 +152,7 @@ export function ProducerNetworkViz() {
           Human Approval Gate
         </text>
       </svg>
+      </div>
 
       <p className="mt-2 text-[11px] text-charcoal-400">
         {isAr
