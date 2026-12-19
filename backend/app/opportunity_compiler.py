@@ -1117,7 +1117,11 @@ def compile_opportunity(
             "requested_units": total_requested,
             "max_feasible_cooperative_units": max_coop_qty,
             "unfulfilled_units": max(0, total_requested - primary_plan["fulfilled_units"]),
-            "requires_human_acceptance": not fully_feasible or bool(excluded_producer_ids),
+            "requires_human_acceptance": (
+                not fully_feasible
+                or bool(excluded_producer_ids)
+                or (budget_headroom_aed is not None and budget_headroom_aed < 0)
+            ),
             "infeasibility_reasons": infeasibility_reasons,
             "minimum_adjustments_for_feasibility": min_adjustments,
         },
