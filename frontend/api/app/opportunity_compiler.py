@@ -769,19 +769,28 @@ def compile_opportunity(
         # Explain shared producer-level capacity or MOQ bottlenecks when per-SKU checks passed
         if not infeasibility_reasons and max_coop_qty < total_requested:
             if max_coop_qty == 0 and eligible:
-                min_moq = min(c["min_order_qty"] for c in eligible)
+                per_sku_min_moq: dict[str, int] = {}
+                for it in items:
+                    sku = it["product_id"]
+                    sku_cands = [c for c in eligible if c["product_id"] == sku]
+                    if sku_cands:
+                        per_sku_min_moq[sku] = min(c["min_order_qty"] for c in sku_cands)
+                required_total = sum(
+                    max(int(it["quantity"]), per_sku_min_moq.get(it["product_id"], int(it["quantity"])))
+                    for it in items
+                )
                 infeasibility_reasons.append({
                     "code": "minimum_order_quantity_restriction",
                     "detail": (
-                        f"Requested quantity ({total_requested} units) is below every eligible supplier's minimum order quantity "
-                        f"(lowest MOQ is {min_moq} units)."
+                        f"Requested per-item quantities (total {total_requested} units) fall below eligible supplier "
+                        f"minimum order quantities; combined minimum order across requested items is {required_total} units."
                     ),
                 })
                 min_adjustments.append({
                     "parameter": "total_quantity",
                     "current": total_requested,
-                    "minimum_required": min_moq,
-                    "delta": min_moq - total_requested,
+                    "minimum_required": required_total,
+                    "delta": required_total - total_requested,
                 })
             else:
                 infeasibility_reasons.append({
