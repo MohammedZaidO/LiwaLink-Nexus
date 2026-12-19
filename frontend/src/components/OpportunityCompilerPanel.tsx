@@ -446,6 +446,7 @@ export function OpportunityCompilerPanel() {
                     key={m}
                     type="button"
                     onClick={() => {
+                      if (m === selectedPlanMode) return;
                       setSelectedPlanMode(m);
                       setHumanAccepted(false);
                       setDecisionStatus("pending");
