@@ -207,7 +207,7 @@ def run_suite() -> dict[str, Any]:
 
     method_keys = ["A_single", "B_cheapest", "C_proportional", "D_existing_milp", "E_enhanced_compiler"]
     agg: dict[str, dict[str, list[Any]]] = {
-        k: {"fulf_pct": [], "valid": [], "full": [], "partial": [], "infeasible": [], "runtime_ms": [], "producers": []}
+        k: {"fulf_pct": [], "valid": [], "full": [], "partial": [], "infeasible": [], "invalid": [], "runtime_ms": [], "producers": []}
         for k in method_keys
     }
     uplift_units_list: list[float] = []
@@ -313,9 +313,10 @@ def run_suite() -> dict[str, Any]:
                 for mk, mv in res_map.items():
                     agg[mk]["fulf_pct"].append(mv["fulfilment_pct"])
                     agg[mk]["valid"].append(1 if mv["valid"] else 0)
-                    agg[mk]["full"].append(1 if mv["classification"] == "full_fulfilment" else 0)
-                    agg[mk]["partial"].append(1 if mv["classification"] == "partial_feasible_allocation" else 0)
-                    agg[mk]["infeasible"].append(1 if mv["classification"] == "infeasible_zero_allocation" else 0)
+                    agg[mk]["full"].append(1 if mv["valid"] and mv["classification"] == "full_fulfilment" else 0)
+                    agg[mk]["partial"].append(1 if mv["valid"] and mv["classification"] == "partial_feasible_allocation" else 0)
+                    agg[mk]["infeasible"].append(1 if mv["valid"] and mv["classification"] == "infeasible_zero_allocation" else 0)
+                    agg[mk]["invalid"].append(0 if mv["valid"] else 1)
                     agg[mk]["runtime_ms"].append(mv["runtime_ms"])
                     agg[mk]["producers"].append(mv["producers"])
 
@@ -349,6 +350,7 @@ def run_suite() -> dict[str, Any]:
             "full_fulfilment_count": sum(agg[mk]["full"]),
             "partial_feasible_count": sum(agg[mk]["partial"]),
             "infeasible_zero_count": sum(agg[mk]["infeasible"]),
+            "invalid_violation_count": sum(agg[mk]["invalid"]),
             "fulfilment_pct_dist": _dist(agg[mk]["fulf_pct"]),
             "producers_dist": _dist(agg[mk]["producers"]),
             "runtime_ms_p50": _pct(agg[mk]["runtime_ms"], 50),
