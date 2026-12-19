@@ -687,13 +687,28 @@ def compile_opportunity(
             sku_cap = sum(c["net_capacity"] for c in eligible if c["product_id"] == sku)
             if sku not in covered_skus:
                 # Check why missing: deadline, eligibility, or nonexistent component
-                deadlines = [e["lead_time_days"] for e in excluded_list if e["product_id"] == sku and "lead_time_exceeds_deadline" in e["exclusion_reason"]]
-                if deadlines:
-                    min_dl = min(deadlines)
+                dl_cands = [e for e in excluded_list if e["product_id"] == sku and "lead_time_exceeds_deadline" in e["exclusion_reason"]]
+                if dl_cands:
+                    min_lead = min(e["lead_time_days"] for e in dl_cands)
+                    min_dl = min_lead
+                    for cand_d in range(min_lead, 31):
+                        cap_at_d = 0
+                        for e in dl_cands:
+                            if e["lead_time_days"] <= cand_d:
+                                raw_c = min(
+                                    e["inventory_units"] + e["daily_capacity"] * max(0, cand_d - e["lead_time_days"]),
+                                    e["producer_max_total_capacity"],
+                                )
+                                net_c = min(e["max_order_qty"], max(0, raw_c - e["committed_units"]))
+                                if net_c >= e["min_order_qty"]:
+                                    cap_at_d += net_c
+                        if cap_at_d >= qty:
+                            min_dl = cand_d
+                            break
                     infeasibility_reasons.append({
                         "code": "impossible_deadline",
                         "product_id": sku,
-                        "detail": f"No eligible producer can deliver {sku} within {deadline_days} days (fastest lead time is {min_dl} days).",
+                        "detail": f"No eligible producer can deliver {sku} within {deadline_days} days (fastest lead time is {min_lead} days; minimum deadline to fulfil {qty} units is {min_dl} days).",
                     })
                     min_adjustments.append({
                         "parameter": "deadline_days",
