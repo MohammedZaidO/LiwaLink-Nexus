@@ -110,12 +110,25 @@ export function GuidedTour({
   useEffect(() => {
     if (!open) return;
     onNavigate(step.targetMode);
-  }, [open, step.targetMode, onNavigate]);
+  }, [open, stepIndex, step.targetMode, onNavigate]);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
       if (e.key === "ArrowRight") {
         if (stepIndex < TOUR_STEPS.length - 1) onStepChange(stepIndex + 1);
       }

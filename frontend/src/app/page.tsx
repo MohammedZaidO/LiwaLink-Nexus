@@ -42,7 +42,7 @@ export default function HomePage() {
         onOpenAboutData={() => setAboutDataOpen(true)}
       />
 
-      <main className="flex-1">
+      <main className={`flex-1 ${tourOpen ? "pb-64 sm:pb-0" : ""}`}>
         {mode === "overview" && (
           <LandingExperience
             onNavigate={handleNavigate}
