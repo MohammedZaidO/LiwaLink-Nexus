@@ -766,6 +766,22 @@ def compile_opportunity(
                     "delta_aed": round((min_needed_fils - budget_fils) / 100.0, 2),
                 })
 
+        # Explain shared producer-level capacity or MOQ bottlenecks when per-SKU checks passed
+        if not infeasibility_reasons and max_coop_qty < total_requested:
+            infeasibility_reasons.append({
+                "code": "insufficient_capacity",
+                "detail": (
+                    f"Shared producer capacity or minimum-order-quantity constraints cap combined multi-item fulfilment "
+                    f"at {max_coop_qty}/{total_requested} units (shortfall: {total_requested - max_coop_qty} units)."
+                ),
+            })
+            min_adjustments.append({
+                "parameter": "total_quantity",
+                "current": total_requested,
+                "maximum_feasible": max_coop_qty,
+                "delta": max_coop_qty - total_requested,
+            })
+
     # 4. 12 Advanced Economic Features (computed deterministically from DB/model)
     eff_capacity = sum(c["net_capacity"] for c in eligible)
     gross_cap_total = sum(c["gross_capacity"] for c in eligible)
