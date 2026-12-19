@@ -37,11 +37,11 @@ export function VideoShowcaseModal({ open, onClose }: VideoShowcaseModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="showcase-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-charcoal-950/85 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto p-3 sm:p-6 bg-charcoal-950/85 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl rounded-2xl bg-charcoal-900 border border-charcoal-700 text-sand-50 shadow-2xl overflow-hidden"
+        className="w-full max-w-4xl max-h-[92vh] overflow-y-auto my-auto rounded-2xl bg-charcoal-900 border border-charcoal-700 text-sand-50 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-charcoal-800">
