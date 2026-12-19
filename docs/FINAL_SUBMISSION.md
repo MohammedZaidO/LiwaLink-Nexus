@@ -24,8 +24,9 @@ Across 60 multi-seed benchmark scenarios, the compiler passed 60/60 independent 
 
 - **Interactive MVP (No Login):** https://liwa-link-nexus.vercel.app/
 - **GitHub Repository (MIT):** https://github.com/MohammedZaidO/LiwaLink-Nexus
-- **Product Showcase Video:** https://youtu.be/VkwoJ_pDQF4
-- **Final Verified Release:** https://github.com/MohammedZaidO/LiwaLink-Nexus/releases/tag/v1.2.0-final-competition-verified
+- **Official Product Showcase Video:** https://youtu.be/B4RBXH9zdKA
+- **Historical Milestone 3 Video:** https://youtu.be/VkwoJ_pDQF4
+- **Verified Engine Release:** https://github.com/MohammedZaidO/LiwaLink-Nexus/releases/tag/v1.2.0-final-competition-verified
 - **Stakeholder Acknowledgements:** https://github.com/MohammedZaidO/LiwaLink-Nexus/blob/main/docs/STAKEHOLDER_ACKNOWLEDGEMENTS.md
 - **Scientific Benchmark Report:** https://github.com/MohammedZaidO/LiwaLink-Nexus/blob/main/docs/RELEASE_CANDIDATE_BENCHMARKS.md
 - **Commercial Feasibility:** https://github.com/MohammedZaidO/LiwaLink-Nexus/blob/main/docs/COMMERCIAL_FEASIBILITY.md

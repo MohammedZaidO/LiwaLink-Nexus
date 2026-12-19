@@ -16,6 +16,71 @@
   body {
     @apply bg-sand-50 text-palm-950 antialiased selection:bg-bronze-100 selection:text-palm-950;
   }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #b48349;
+    outline-offset: 2px;
+  }
+}
+
+/* Signature lightweight cooperative network & capacity animations */
+@keyframes liwaFlowDash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes liwaSubtlePulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes liwaFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.liwa-flow-line {
+  stroke-dasharray: 6 6;
+  animation: liwaFlowDash 2.6s linear infinite;
+}
+
+.liwa-node-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: liwaSubtlePulse 3.4s ease-in-out infinite;
+}
+
+.liwa-fade-up {
+  animation: liwaFadeUp 0.45s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .liwa-flow-line,
+  .liwa-node-pulse,
+  .liwa-fade-up {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* Custom subtle scrollbars */

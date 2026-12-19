@@ -390,6 +390,99 @@ export function OpportunityCompilerPanel() {
             </div>
           </div>
 
+          {/* Animated Individual vs. Cooperative Capacity Visualization (Live Computed Quantities Only) */}
+          {(() => {
+            const reqUnits = Math.max(1, Number(feas.requested_units ?? 0));
+            const singleUnits = Math.min(reqUnits, Math.max(0, Number(uplift.max_feasible_single_producer_units ?? 0)));
+            const coopUnits = Math.min(reqUnits, Math.max(0, Number(displayedPlan.fulfilled_units ?? 0)));
+            const unmetUnits = Math.max(0, reqUnits - coopUnits);
+            const singlePct = Math.round((singleUnits / reqUnits) * 100);
+            const coopPct = Math.round((coopUnits / reqUnits) * 100);
+            const unmetPct = Math.max(0, 100 - coopPct);
+            const isFull = coopUnits >= reqUnits && reqUnits > 0;
+            const isZero = coopUnits === 0;
+            return (
+              <div className="rounded-xl bg-charcoal-900 border border-charcoal-800 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-semibold text-white">
+                    {isAr
+                      ? "مقارنة السعة الفردية مقابل التلبية التعاونية المحسوبة"
+                      : "Computed Individual vs. Cooperative Fulfilment Capacity"}
+                  </div>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-mono ${
+                      isFull
+                        ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                        : isZero
+                        ? "bg-red-500/15 text-red-300 border border-red-500/30"
+                        : "bg-amber-500/15 text-amber-200 border border-amber-500/30"
+                    }`}
+                  >
+                    {isFull
+                      ? isAr
+                        ? `تلبية كاملة (${coopUnits}/${reqUnits})`
+                        : `Fully Feasible (${coopUnits}/${reqUnits})`
+                      : isZero
+                      ? isAr
+                        ? `غير قابل للتلبية (0/${reqUnits})`
+                        : `Infeasible (0/${reqUnits})`
+                      : isAr
+                      ? `تلبية جزئية (${coopUnits}/${reqUnits} • عجز ${unmetUnits})`
+                      : `Partially Feasible (${coopUnits}/${reqUnits} • ${unmetUnits} Unmet)`}
+                  </span>
+                </div>
+
+                <div className="space-y-2 text-xs">
+                  <div>
+                    <div className="flex justify-between text-charcoal-300 mb-1">
+                      <span>{isAr ? "أفضل منتج فردي" : "Best Single Producer"}</span>
+                      <span className="font-mono text-sand-100">
+                        {singleUnits} / {reqUnits} ({singlePct}%)
+                      </span>
+                    </div>
+                    <div className="h-2.5 rounded-full bg-charcoal-800 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-bronze-500 transition-all duration-500"
+                        style={{ width: `${singlePct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-charcoal-300 mb-1">
+                      <span>
+                        {isAr ? "التلبية التعاونية المحسوبة" : "Cooperative Compiler Allocation"}
+                      </span>
+                      <span className="font-mono text-sand-100">
+                        {coopUnits} / {reqUnits} ({coopPct}%)
+                        {unmetUnits > 0
+                          ? isAr
+                            ? ` • غير ملبى: ${unmetUnits}`
+                            : ` • Unmet: ${unmetUnits}`
+                          : ""}
+                      </span>
+                    </div>
+                    <div className="h-2.5 rounded-full bg-charcoal-800 overflow-hidden flex">
+                      <div
+                        className={`h-full transition-all duration-500 ${
+                          isFull ? "bg-emerald-500" : isZero ? "bg-red-500" : "bg-amber-400"
+                        }`}
+                        style={{ width: `${coopPct}%` }}
+                      />
+                      {unmetPct > 0 && (
+                        <div
+                          className="h-full bg-charcoal-700/80 border-s border-charcoal-950"
+                          style={{ width: `${unmetPct}%` }}
+                          title={isAr ? `طلب غير ملبى: ${unmetUnits}` : `Unmet demand: ${unmetUnits} units`}
+                        />
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
           {/* Explainable Infeasibility Box (when partial or infeasible) */}
           {!feas.fully_feasible && (
             <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 space-y-2">
