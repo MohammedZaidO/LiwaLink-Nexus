@@ -138,7 +138,7 @@ def _load_existing_commitments(conn: sqlite3.Connection) -> dict[tuple[str, str]
         SELECT oa.producer_id, oa.product_id, SUM(oa.allocated_units) AS committed
         FROM order_allocations oa
         JOIN orders o ON o.id = oa.order_id
-        WHERE o.status IN ('confirmed', 'revised_confirmed', 'in_fulfilment')
+        WHERE o.status IN ('confirmed', 'revised_confirmed', 'revised_pending_approval', 'in_fulfilment')
           AND oa.status IN ('confirmed', 'allocated', 'preserved', 'reassigned')
         GROUP BY oa.producer_id, oa.product_id
         """
