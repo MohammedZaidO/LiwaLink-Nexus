@@ -790,11 +790,15 @@ def compile_opportunity(
     max_alloc_lead = max((a["lead_time_days"] for a in allocs), default=0)
     delivery_slack = (deadline_days - max_alloc_lead) if allocs else None
 
-    # Recovery cost & allocation stability (removing largest allocated producer, locking unaffected)
+    # Recovery cost & allocation stability (removing producer with highest total allocated units, locking unaffected)
     recovery_cost_aed = None
     allocation_stability = None
     if allocs:
-        largest_prod = max(allocs, key=lambda a: a["allocated_units"])["producer_id"]
+        units_by_prod: dict[str, int] = {}
+        for a in allocs:
+            pid = a["producer_id"]
+            units_by_prod[pid] = units_by_prod.get(pid, 0) + int(a["allocated_units"])
+        largest_prod = max(units_by_prod.items(), key=lambda kv: (kv[1], kv[0]))[0]
         preserved = {
             (a["producer_id"], a["product_id"]): a["allocated_units"]
             for a in allocs
@@ -809,7 +813,7 @@ def compile_opportunity(
             mode="cost_minimized",
             locked_allocations=preserved,
         )
-        if rec_plan["fulfilled_units"] > 0:
+        if rec_plan["fulfilled_units"] >= primary_plan["fulfilled_units"] and primary_plan["fulfilled_units"] > 0:
             recovery_cost_aed = round((rec_plan["total_cost_fils"] - primary_plan["total_cost_fils"]) / 100.0, 2)
             preserved_units = sum(preserved.values())
             allocation_stability = round(preserved_units / max(1, primary_plan["fulfilled_units"]), 4)
