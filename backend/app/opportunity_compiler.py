@@ -986,11 +986,12 @@ def compile_opportunity(
             "recovery_cost_delta_aed": rec_delta_aed,
             "allocation_stability": stability_p,
         })
-        if not full_rec:
+        incremental_loss_p = max(0, primary_plan["fulfilled_units"] - rec_p["fulfilled_units"])
+        if not full_rec and incremental_loss_p > 0:
             critical_suppliers.append({
                 "producer_id": pid,
                 "producer_name": prod_names.get(pid, pid),
-                "shortfall_if_lost_units": shortfall_p,
+                "shortfall_if_lost_units": incremental_loss_p,
             })
 
     fully_rec_count = sum(1 for r in n_minus_1_results if r["recoverable_full_order"])
