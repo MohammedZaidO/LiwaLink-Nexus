@@ -770,11 +770,17 @@ def compile_opportunity(
         if not infeasibility_reasons and max_coop_qty < total_requested:
             if max_coop_qty == 0 and eligible:
                 per_sku_min_moq: dict[str, int] = {}
+                min_moq_cost_fils = 0
                 for it in items:
                     sku = it["product_id"]
                     sku_cands = [c for c in eligible if c["product_id"] == sku]
                     if sku_cands:
-                        per_sku_min_moq[sku] = min(c["min_order_qty"] for c in sku_cands)
+                        sku_moq = min(c["min_order_qty"] for c in sku_cands)
+                        per_sku_min_moq[sku] = sku_moq
+                        cheapest_moq_unit = min(
+                            c["total_unit_fils"] for c in sku_cands if c["min_order_qty"] <= max(int(it["quantity"]), sku_moq)
+                        )
+                        min_moq_cost_fils += max(int(it["quantity"]), sku_moq) * cheapest_moq_unit
                 required_total = sum(
                     max(int(it["quantity"]), per_sku_min_moq.get(it["product_id"], int(it["quantity"])))
                     for it in items
@@ -792,6 +798,13 @@ def compile_opportunity(
                     "minimum_required": required_total,
                     "delta": required_total - total_requested,
                 })
+                if enforce_hard_budget and budget_fils is not None and min_moq_cost_fils > budget_fils:
+                    min_adjustments.append({
+                        "parameter": "budget_aed",
+                        "current": round(budget_fils / 100.0, 2),
+                        "minimum_required": round(min_moq_cost_fils / 100.0, 2),
+                        "delta_aed": round((min_moq_cost_fils - budget_fils) / 100.0, 2),
+                    })
             else:
                 infeasibility_reasons.append({
                     "code": "insufficient_capacity",
