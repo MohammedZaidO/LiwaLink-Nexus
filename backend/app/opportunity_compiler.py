@@ -215,14 +215,12 @@ def _gather_supply_pool(
         production_window = max(0, deadline_days - lead)
         inv = int(round(int(r["inventory_units"]) * inventory_multiplier))
         daily_cap = int(round(int(r["daily_capacity_units"]) * capacity_multiplier))
-        gross_cap = min(
-            int(r["max_order_qty"]),
-            inv + daily_cap * production_window,
-            int(r["max_total_capacity"]),
-        )
+        max_order_qty = int(r["max_order_qty"])
+        raw_cap = min(inv + daily_cap * production_window, int(r["max_total_capacity"]))
+        gross_cap = min(max_order_qty, raw_cap)
         committed = commitments.get((pid, sku), 0)
         producer_committed = sum(v for (p_k, _), v in commitments.items() if p_k == pid)
-        net_cap = max(0, gross_cap - committed)
+        net_cap = min(max_order_qty, max(0, raw_cap - committed))
         moq = int(r["min_order_qty"])
 
         reason = None
