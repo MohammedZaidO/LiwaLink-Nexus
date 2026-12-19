@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:18,000
+Across Al Dhafra, local farms, artisans, and family businesses showcase extraordinary heritage products during the Liwa festivals — yet seasonal demand drops sharply once festivals close.
+
+2
+00:00:18,000 --> 00:00:34,000
+Even when hotels or corporate buyers seek authentic local goods year-round, independent producers rarely have enough individual capacity or coordination infrastructure to bid on large contracts alone.
+
+3
+00:00:34,000 --> 00:00:54,000
+LiwaLink Nexus solves both gaps. In Discover Liwa, visitors scan a booth QR code into a consent-based Digital Liwa Passport, turning a festival visit into a simulated post-festival repeat order.
+
+4
+00:00:54,000 --> 00:01:10,000
+For recurring commercial scale, the Regional Command Center converts a simulated corporate request — 200 Emirati date gift boxes, 5-day deadline, AED 8,500 target budget — into a cooperative plan.
+
+5
+00:01:10,000 --> 00:01:32,000
+Our COIN-OR CBC MILP optimizer coordinates 5 independent producers in milliseconds with 0 constraint violations, lowers HHI concentration to 0.202, and flags the AED 747.22 budget variance before confirmation.
+
+6
+00:01:32,000 --> 00:01:46,000
+When a primary supplier becomes unavailable mid-fulfilment, static supply plans fail.
+
+7
+00:01:46,000 --> 00:02:04,000
+LiwaLink preserves all 158 unaffected boxes, reassigns 42 units across eligible local producers, reports exact cost and participation deltas, and requires human approval before committing Plan v2.
+
+8
+00:02:04,000 --> 00:02:22,000
+The Regional Digital Twin maps Al Dhafra capacity and flows, while Business Copilot provides simple availability controls, 14-day forecasting, and full English and Arabic RTL support with Nexus AI.
+
+9
+00:02:22,000 --> 00:02:44,000
+Written stakeholder consultations with Ubaid ur Rahman (Al Dhafra producer, ~7 yrs) and Abdullah bin Khalid (Abu Dhabi farmer, ~8 yrs) confirmed the value of product visibility, availability updates, and customer orders.
+
+10
+00:02:44,000 --> 00:03:00,000
+LiwaLink Nexus by The Elites — Tatweer Hackathon Community Track. Independent producers competing collectively. Beyond the festival. Beyond the season.
