@@ -928,11 +928,11 @@ def compile_opportunity(
             locked_allocations=preserved_p,
         )
         full_rec = (
-            primary_plan["fulfilled_units"] > 0
-            and rec_p["fulfilled_units"] >= primary_plan["fulfilled_units"]
+            total_requested > 0
+            and rec_p["fulfilled_units"] >= total_requested
             and rec_p["constraint_violations"] == 0
         )
-        shortfall_p = max(0, primary_plan["fulfilled_units"] - rec_p["fulfilled_units"])
+        shortfall_p = max(0, total_requested - rec_p["fulfilled_units"])
         rec_delta_aed = (
             round((rec_p["total_cost_fils"] - primary_plan["total_cost_fils"]) / 100.0, 2)
             if full_rec
@@ -991,15 +991,15 @@ def compile_opportunity(
             locked_allocations=preserved_2,
         )
         full_rec_2 = (
-            primary_plan["fulfilled_units"] > 0
-            and rec_2["fulfilled_units"] >= primary_plan["fulfilled_units"]
+            total_requested > 0
+            and rec_2["fulfilled_units"] >= total_requested
             and rec_2["constraint_violations"] == 0
         )
         n_minus_2_summary = {
             "removed_producer_ids": top2,
             "recoverable_full_order": full_rec_2,
             "fulfilled_units": rec_2["fulfilled_units"],
-            "shortfall_units": max(0, primary_plan["fulfilled_units"] - rec_2["fulfilled_units"]),
+            "shortfall_units": max(0, total_requested - rec_2["fulfilled_units"]),
             "recovery_cost_delta_aed": (
                 round((rec_2["total_cost_fils"] - primary_plan["total_cost_fils"]) / 100.0, 2)
                 if full_rec_2
