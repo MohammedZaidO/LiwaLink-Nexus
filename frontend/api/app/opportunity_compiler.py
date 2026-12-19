@@ -343,6 +343,12 @@ def _solve_milp_plan(
             for c in p_cands:
                 solver.Add(y[(p, c["product_id"])] <= z[p])
             solver.Add(solver.Sum([y[(p, c["product_id"])] for c in p_cands]) >= z[p])
+            # Shared producer-level capacity across all items in multi-item orders
+            p_total_cap = max(
+                0,
+                int(p_cands[0]["producer_max_total_capacity"]) - int(p_cands[0]["producer_committed_units"]),
+            )
+            solver.Add(solver.Sum([x[(p, c["product_id"])] for c in p_cands]) <= p_total_cap)
 
         for sku, qty in req_by_sku.items():
             u[sku] = solver.IntVar(0, qty, f"u_{sku}")
@@ -457,6 +463,11 @@ def _solve_milp_plan(
             for c in p_cands:
                 prob += y[(p, c["product_id"])] <= z[p]
             prob += pulp.lpSum([y[(p, c["product_id"])] for c in p_cands]) >= z[p]
+            p_total_cap = max(
+                0,
+                int(p_cands[0]["producer_max_total_capacity"]) - int(p_cands[0]["producer_committed_units"]),
+            )
+            prob += pulp.lpSum([x[(p, c["product_id"])] for c in p_cands]) <= p_total_cap
 
         for sku, qty in req_by_sku.items():
             u[sku] = pulp.LpVariable(f"u_{sku}", lowBound=0, upBound=qty, cat="Integer")
