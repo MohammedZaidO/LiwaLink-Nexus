@@ -6,9 +6,9 @@
 | Resource | Public Link |
 |---|---|
 | **Interactive MVP (No Login)** | [https://liwa-link-nexus.vercel.app/](https://liwa-link-nexus.vercel.app/) |
-| **Product Showcase Video** | [https://youtu.be/VkwoJ_pDQF4](https://youtu.be/VkwoJ_pDQF4) |
-| **Final Verified Release** | [v1.2.0-final-competition-verified](https://github.com/MohammedZaidO/LiwaLink-Nexus/releases/tag/v1.2.0-final-competition-verified) |
-| **Previous Verified Releases** | [v1.1.0-public-vercel-verified](https://github.com/MohammedZaidO/LiwaLink-Nexus/releases/tag/v1.1.0-public-vercel-verified) • [v1.0.0-milestone3-fullstack](https://github.com/MohammedZaidO/LiwaLink-Nexus/releases/tag/v1.0.0-milestone3-fullstack) |
+| **Official Product Showcase Video** | [https://youtu.be/B4RBXH9zdKA](https://youtu.be/B4RBXH9zdKA) |
+| **Historical Milestone 3 Video** | [https://youtu.be/VkwoJ_pDQF4](https://youtu.be/VkwoJ_pDQF4) |
+| **Verified Releases** | [v1.2.0-final-competition-verified](https://github.com/MohammedZaidO/LiwaLink-Nexus/releases/tag/v1.2.0-final-competition-verified) • [v1.1.0-public-vercel-verified](https://github.com/MohammedZaidO/LiwaLink-Nexus/releases/tag/v1.1.0-public-vercel-verified) • [v1.0.0-milestone3-fullstack](https://github.com/MohammedZaidO/LiwaLink-Nexus/releases/tag/v1.0.0-milestone3-fullstack) |
 | **License** | [MIT License](LICENSE) |
 
 > **Workspace Provenance:** LiwaLink Nexus is a working software MVP. Its evaluation workspace uses a deterministic synthetic reference dataset (`seed=42`) of Al Dhafra producers and procurement scenarios so judges can reproduce operational, optimization, and resilience capabilities without exposing private commercial records. All commercial scenarios and financial projections are illustrative and do not represent actual revenue or signed contracts.

@@ -1,20 +1,41 @@
 "use client";
 
 import React, { useState } from "react";
-import { Compass, Store, Cpu, Sparkles, Languages, RotateCcw } from "lucide-react";
+import {
+  Compass,
+  Store,
+  Cpu,
+  Sparkles,
+  Languages,
+  RotateCcw,
+  Play,
+  BookOpen,
+  Info,
+} from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { api } from "@/lib/api";
 
-export type ExperienceMode = "visitor" | "business" | "command";
+export type ExperienceMode = "overview" | "visitor" | "business" | "command";
 
 interface NavbarProps {
   mode: ExperienceMode;
   onModeChange: (m: ExperienceMode) => void;
   onOpenAgent: () => void;
+  onOpenVideo: () => void;
+  onStartTour: () => void;
+  onOpenAboutData: () => void;
 }
 
-export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
+export function Navbar({
+  mode,
+  onModeChange,
+  onOpenAgent,
+  onOpenVideo,
+  onStartTour,
+  onOpenAboutData,
+}: NavbarProps) {
   const { lang, toggleLang, t } = useLang();
+  const isAr = lang === "ar";
   const [resetting, setResetting] = useState(false);
   const isDark = mode === "command";
 
@@ -42,21 +63,58 @@ export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
           : "bg-sand-50/95 border-sand-200 text-palm-950"
       } backdrop-blur-md`}
     >
+      {/* Subtle Workspace Status & Quick Judge Links Bar */}
       <div
-        className={`text-[11px] text-center py-1 px-3 font-mono tracking-wide border-b ${
+        className={`text-[11px] py-1 px-2 sm:px-6 border-b ${
           isDark
-            ? "bg-charcoal-900 text-bronze-400 border-charcoal-800"
+            ? "bg-charcoal-900/90 text-charcoal-300 border-charcoal-800"
             : "bg-palm-950 text-sand-200 border-palm-900"
         }`}
       >
-        {t("prototypeNotice")}
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-bronze-400 shrink-0" />
+            <span className="font-mono truncate">
+              {isAr
+                ? "مساحة التقييم • بيانات مرجعية محاكاة"
+                : "Evaluation Workspace • Reference Dataset"}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenAboutData}
+              className="inline-flex items-center gap-1 hover:text-white underline-offset-2 hover:underline"
+            >
+              <Info className="w-3 h-3 text-bronze-400" />
+              <span className="hidden sm:inline">{isAr ? "حول البيانات" : "About Data"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenVideo}
+              className="inline-flex items-center gap-1 hover:text-white underline-offset-2 hover:underline"
+            >
+              <Play className="w-3 h-3 text-bronze-400" />
+              <span className="hidden sm:inline">{isAr ? "العرض الرسمي" : "Showcase"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onStartTour}
+              className="inline-flex items-center gap-1 text-bronze-400 hover:text-bronze-300 font-medium"
+            >
+              <BookOpen className="w-3 h-3" />
+              <span>{isAr ? "جولة" : "Tour"}</span>
+            </button>
+          </div>
+        </div>
       </div>
+
       <div className="max-w-7xl mx-auto px-2 sm:px-6 h-16 flex items-center justify-between gap-1.5 sm:gap-3">
-        {/* Brand */}
+        {/* Brand (returns to Executive Overview) */}
         <button
           type="button"
-          onClick={() => onModeChange("visitor")}
-          aria-label={t("brand")}
+          onClick={() => onModeChange("overview")}
+          aria-label={isAr ? "الصفحة الرئيسية LiwaLink Nexus" : "LiwaLink Nexus Overview"}
           className="flex items-center gap-2 sm:gap-3 text-start shrink-0"
         >
           <div
@@ -82,7 +140,7 @@ export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
           </div>
         </button>
 
-        {/* Three Interconnected Experiences */}
+        {/* Three Interconnected Functional Experiences */}
         <nav
           aria-label="Primary experiences"
           className={`flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-xl border ${
@@ -139,8 +197,8 @@ export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
             type="button"
             onClick={handleResetSession}
             disabled={resetting}
-            title={lang === "ar" ? "إعادة ضبط مساحة التقييم المعزولة" : "Reset Evaluation Workspace"}
-            aria-label={lang === "ar" ? "إعادة ضبط مساحة التقييم" : "Reset Evaluation Workspace"}
+            title={isAr ? "إعادة ضبط مساحة التقييم المعزولة" : "Reset Evaluation Workspace"}
+            aria-label={isAr ? "إعادة ضبط مساحة التقييم" : "Reset Evaluation Workspace"}
             className={`flex items-center gap-1 px-1.5 sm:px-2 py-1.5 rounded-lg text-xs font-medium border transition-colors disabled:opacity-50 ${
               isDark
                 ? "bg-charcoal-900 border-charcoal-700 text-charcoal-200 hover:bg-charcoal-800 hover:text-white"
@@ -148,7 +206,7 @@ export function Navbar({ mode, onModeChange, onOpenAgent }: NavbarProps) {
             }`}
           >
             <RotateCcw className={`w-3.5 h-3.5 ${resetting ? "animate-spin" : ""}`} />
-            <span className="hidden xl:inline">{lang === "ar" ? "إعادة الضبط" : "Reset"}</span>
+            <span className="hidden xl:inline">{isAr ? "إعادة الضبط" : "Reset"}</span>
           </button>
 
           <button
