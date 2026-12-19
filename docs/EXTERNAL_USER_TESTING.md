@@ -34,7 +34,8 @@
 > **Methodology & Integrity Note:** The feedback below represents genuine **qualitative impressions** gathered from two external participants outside the core development team. Participant roles, individual task completion counts, session durations, device/language breakdowns, and quantitative usability ratings were not formally recorded and are intentionally omitted rather than inferred.
 
 ### Recorded Participants
-- **External Participants:** **Abdullah** and **Ubaid** *(two external participants; specific professional roles and Al Dhafra residency status not formally recorded)*
+- **Earlier Qualitative Consultation (2026-12-15):** **Abdullah** and **Ubaid** *(two external participants outside the core team; initial qualitative impressions recorded prior to formal written stakeholder statements).*
+- **Subsequent Written Stakeholder Acknowledgements (2026-12-19):** **Ubaid ur Rahman** (`LL-001`) and **Abdullah bin Khalid** (`LL-002`) subsequently provided written LiwaLink-specific feedback, self-reported professional backgrounds, informal future support statements, and explicit publication consent. Full verbatim records, privacy boundaries (no WhatsApp screenshots or photographs), and stakeholder consultation classification are preserved separately in [`docs/STAKEHOLDER_ACKNOWLEDGEMENTS.md`](STAKEHOLDER_ACKNOWLEDGEMENTS.md) and traced to product features in [`docs/STAKEHOLDER_REQUIREMENTS_TRACEABILITY.md`](STAKEHOLDER_REQUIREMENTS_TRACEABILITY.md).
 
 ### Summary of Qualitative Feedback
 - **Interface & Usability:** Both participants appreciated the clean, well-organized interface and overall presentation.
