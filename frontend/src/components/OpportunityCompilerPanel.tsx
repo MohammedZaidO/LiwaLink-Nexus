@@ -410,7 +410,11 @@ export function OpportunityCompilerPanel() {
                   <button
                     key={m}
                     type="button"
-                    onClick={() => setSelectedPlanMode(m)}
+                    onClick={() => {
+                      setSelectedPlanMode(m);
+                      setHumanAccepted(false);
+                      setDecisionStatus("pending");
+                    }}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border ${
                       selectedPlanMode === m
                         ? "bg-bronze-500 text-charcoal-950 border-bronze-400 font-semibold"
