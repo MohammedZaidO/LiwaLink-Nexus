@@ -136,12 +136,12 @@ export function BusinessCopilot() {
           <p className="text-xs sm:text-sm text-sand-700 mt-0.5">{t("bizSub")}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto max-w-full min-w-0">
           <select
             aria-label={t("selectProducer")}
             value={selectedId}
             onChange={(e) => setSelectedId(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-sand-300 bg-sand-50 text-sm font-medium text-palm-950"
+            className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2 rounded-xl border border-sand-300 bg-sand-50 text-sm font-medium text-palm-950"
           >
             {producers.map((p) => (
               <option key={p.id} value={p.id}>
