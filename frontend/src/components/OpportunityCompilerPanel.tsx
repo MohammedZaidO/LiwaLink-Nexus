@@ -393,7 +393,7 @@ export function OpportunityCompilerPanel() {
           {/* Animated Individual vs. Cooperative Capacity Visualization (Live Computed Quantities Only) */}
           {(() => {
             const reqUnits = Math.max(1, Number(feas.requested_units ?? 0));
-            const singleUnits = Math.min(reqUnits, Math.max(0, Number(uplift.best_single_supplier_units ?? 0)));
+            const singleUnits = Math.min(reqUnits, Math.max(0, Number(uplift.max_feasible_single_producer_units ?? 0)));
             const coopUnits = Math.min(reqUnits, Math.max(0, Number(displayedPlan.fulfilled_units ?? 0)));
             const unmetUnits = Math.max(0, reqUnits - coopUnits);
             const singlePct = Math.round((singleUnits / reqUnits) * 100);
