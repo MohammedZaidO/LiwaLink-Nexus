@@ -212,10 +212,16 @@ def _gather_supply_pool(
         pid = r["producer_id"]
         sku = r["product_id"]
         lead = int(r["lead_time_days"]) + int(lead_time_penalty_days)
+        production_window = max(0, deadline_days - lead)
         inv = int(round(int(r["inventory_units"]) * inventory_multiplier))
         daily_cap = int(round(int(r["daily_capacity_units"]) * capacity_multiplier))
-        gross_cap = min(inv + daily_cap * deadline_days, int(r["max_total_capacity"]))
+        gross_cap = min(
+            int(r["max_order_qty"]),
+            inv + daily_cap * production_window,
+            int(r["max_total_capacity"]),
+        )
         committed = commitments.get((pid, sku), 0)
+        producer_committed = sum(v for (p_k, _), v in commitments.items() if p_k == pid)
         net_cap = max(0, gross_cap - committed)
         moq = int(r["min_order_qty"])
 
@@ -250,6 +256,9 @@ def _gather_supply_pool(
             "inventory_units": inv,
             "daily_capacity": daily_cap,
             "gross_capacity": gross_cap,
+            "max_order_qty": int(r["max_order_qty"]),
+            "producer_max_total_capacity": int(r["max_total_capacity"]),
+            "producer_committed_units": producer_committed,
             "committed_units": committed,
             "net_capacity": net_cap,
             "min_order_qty": moq,
