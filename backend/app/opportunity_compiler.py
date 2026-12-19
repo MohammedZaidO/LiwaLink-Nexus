@@ -768,19 +768,35 @@ def compile_opportunity(
 
         # Explain shared producer-level capacity or MOQ bottlenecks when per-SKU checks passed
         if not infeasibility_reasons and max_coop_qty < total_requested:
-            infeasibility_reasons.append({
-                "code": "insufficient_capacity",
-                "detail": (
-                    f"Shared producer capacity or minimum-order-quantity constraints cap combined multi-item fulfilment "
-                    f"at {max_coop_qty}/{total_requested} units (shortfall: {total_requested - max_coop_qty} units)."
-                ),
-            })
-            min_adjustments.append({
-                "parameter": "total_quantity",
-                "current": total_requested,
-                "maximum_feasible": max_coop_qty,
-                "delta": max_coop_qty - total_requested,
-            })
+            if max_coop_qty == 0 and eligible:
+                min_moq = min(c["min_order_qty"] for c in eligible)
+                infeasibility_reasons.append({
+                    "code": "minimum_order_quantity_restriction",
+                    "detail": (
+                        f"Requested quantity ({total_requested} units) is below every eligible supplier's minimum order quantity "
+                        f"(lowest MOQ is {min_moq} units)."
+                    ),
+                })
+                min_adjustments.append({
+                    "parameter": "total_quantity",
+                    "current": total_requested,
+                    "minimum_required": min_moq,
+                    "delta": min_moq - total_requested,
+                })
+            else:
+                infeasibility_reasons.append({
+                    "code": "insufficient_capacity",
+                    "detail": (
+                        f"Shared producer capacity or minimum-order-quantity constraints cap combined multi-item fulfilment "
+                        f"at {max_coop_qty}/{total_requested} units (shortfall: {total_requested - max_coop_qty} units)."
+                    ),
+                })
+                min_adjustments.append({
+                    "parameter": "total_quantity",
+                    "current": total_requested,
+                    "maximum_feasible": max_coop_qty,
+                    "delta": max_coop_qty - total_requested,
+                })
 
     # 4. 12 Advanced Economic Features (computed deterministically from DB/model)
     eff_capacity = sum(c["net_capacity"] for c in eligible)
@@ -867,6 +883,203 @@ def compile_opportunity(
         "seasonal_capacity_exposure_ratio": seasonal_ratio,
     }
 
+    # 5. Independent Constraint Validation (raw SQLite exact integer-fils verification)
+    from app.validator import validate_allocation_independently
+
+    independent_validation = validate_allocation_independently(
+        conn=conn,
+        items=items,
+        allocations=primary_plan["allocations"],
+        deadline_days=deadline_days,
+        budget_aed=budget_aed,
+        enforce_hard_budget=enforce_hard_budget,
+        dest_lat=dest_lat,
+        dest_lon=dest_lon,
+        require_small_producer=require_small_producer,
+        min_quality_tier=min_quality_tier,
+        excluded_producer_ids=excluded_producer_ids,
+        respect_existing_commitments=respect_existing_commitments,
+        capacity_multiplier=capacity_multiplier,
+        inventory_multiplier=inventory_multiplier,
+        cost_multiplier=cost_multiplier,
+        lead_time_penalty_days=lead_time_penalty_days,
+    )
+
+    # 6. Signature Extension: Cooperative Resilience Certificate (full N-1 active-supplier testing + N-2 check)
+    active_producer_ids = sorted({a["producer_id"] for a in allocs})
+    prod_names = {c["producer_id"]: c["producer_name_en"] for c in eligible}
+    n_minus_1_results: list[dict[str, Any]] = []
+    critical_suppliers: list[dict[str, Any]] = []
+    feasible_n1_costs: list[float] = []
+
+    for pid in active_producer_ids:
+        preserved_p = {
+            (a["producer_id"], a["product_id"]): a["allocated_units"]
+            for a in allocs
+            if a["producer_id"] != pid
+        }
+        pool_without_p = [c for c in eligible if c["producer_id"] != pid]
+        rec_p = _solve_milp_plan(
+            items=items,
+            eligible=pool_without_p,
+            budget_fils=budget_fils,
+            enforce_hard_budget=enforce_hard_budget,
+            mode="cost_minimized",
+            locked_allocations=preserved_p,
+        )
+        full_rec = (
+            primary_plan["fulfilled_units"] > 0
+            and rec_p["fulfilled_units"] >= primary_plan["fulfilled_units"]
+            and rec_p["constraint_violations"] == 0
+        )
+        shortfall_p = max(0, primary_plan["fulfilled_units"] - rec_p["fulfilled_units"])
+        rec_delta_aed = (
+            round((rec_p["total_cost_fils"] - primary_plan["total_cost_fils"]) / 100.0, 2)
+            if full_rec
+            else None
+        )
+        if full_rec and rec_delta_aed is not None:
+            feasible_n1_costs.append(rec_delta_aed)
+        preserved_units_p = sum(preserved_p.values())
+        stability_p = (
+            round(preserved_units_p / max(1, primary_plan["fulfilled_units"]), 4)
+            if primary_plan["fulfilled_units"] > 0
+            else 0.0
+        )
+        n_minus_1_results.append({
+            "removed_producer_id": pid,
+            "removed_producer_name": prod_names.get(pid, pid),
+            "recoverable_full_order": full_rec,
+            "fulfilled_units": rec_p["fulfilled_units"],
+            "shortfall_units": shortfall_p,
+            "recovery_cost_delta_aed": rec_delta_aed,
+            "allocation_stability": stability_p,
+        })
+        if not full_rec:
+            critical_suppliers.append({
+                "producer_id": pid,
+                "producer_name": prod_names.get(pid, pid),
+                "shortfall_if_lost_units": shortfall_p,
+            })
+
+    fully_rec_count = sum(1 for r in n_minus_1_results if r["recoverable_full_order"])
+    n1_pass_rate_pct = (
+        round(100.0 * fully_rec_count / len(n_minus_1_results), 2)
+        if n_minus_1_results
+        else 0.0
+    )
+
+    # Selected multi-supplier (N-2) stress check removing top 2 allocated suppliers
+    n_minus_2_summary: dict[str, Any] | None = None
+    if len(active_producer_ids) >= 2:
+        units_per_p: dict[str, int] = {}
+        for a in allocs:
+            units_per_p[a["producer_id"]] = units_per_p.get(a["producer_id"], 0) + int(a["allocated_units"])
+        top2 = [kv[0] for kv in sorted(units_per_p.items(), key=lambda kv: (-kv[1], kv[0]))[:2]]
+        preserved_2 = {
+            (a["producer_id"], a["product_id"]): a["allocated_units"]
+            for a in allocs
+            if a["producer_id"] not in top2
+        }
+        pool_without_2 = [c for c in eligible if c["producer_id"] not in top2]
+        rec_2 = _solve_milp_plan(
+            items=items,
+            eligible=pool_without_2,
+            budget_fils=budget_fils,
+            enforce_hard_budget=enforce_hard_budget,
+            mode="cost_minimized",
+            locked_allocations=preserved_2,
+        )
+        full_rec_2 = (
+            primary_plan["fulfilled_units"] > 0
+            and rec_2["fulfilled_units"] >= primary_plan["fulfilled_units"]
+            and rec_2["constraint_violations"] == 0
+        )
+        n_minus_2_summary = {
+            "removed_producer_ids": top2,
+            "recoverable_full_order": full_rec_2,
+            "fulfilled_units": rec_2["fulfilled_units"],
+            "shortfall_units": max(0, primary_plan["fulfilled_units"] - rec_2["fulfilled_units"]),
+            "recovery_cost_delta_aed": (
+                round((rec_2["total_cost_fils"] - primary_plan["total_cost_fils"]) / 100.0, 2)
+                if full_rec_2
+                else None
+            ),
+        }
+
+    # Critical components (SKUs with <=1 eligible supplier or <20% spare capacity)
+    critical_components: list[dict[str, Any]] = []
+    for it in items:
+        sku = it["product_id"]
+        req_q = int(it["quantity"])
+        sku_cands = [c for c in eligible if c["product_id"] == sku]
+        sku_sup_count = len({c["producer_id"] for c in sku_cands})
+        sku_cap_tot = sum(c["net_capacity"] for c in sku_cands)
+        spare_ratio = (sku_cap_tot - req_q) / max(1, req_q)
+        if sku_sup_count <= 1 or spare_ratio < 0.20:
+            critical_components.append({
+                "product_id": sku,
+                "eligible_suppliers": sku_sup_count,
+                "requested_units": req_q,
+                "net_capacity_units": sku_cap_tot,
+                "spare_capacity_ratio": round(spare_ratio, 3),
+            })
+
+    if not fully_feasible or n1_pass_rate_pct < 50.0:
+        vulnerability = "high"
+    elif n1_pass_rate_pct < 100.0:
+        vulnerability = "moderate"
+    else:
+        vulnerability = "low"
+
+    budget_headroom_aed = (
+        round(budget_aed - primary_plan["total_cost_aed"], 2)
+        if budget_aed is not None
+        else None
+    )
+    approval_triggers: list[str] = []
+    if not fully_feasible:
+        approval_triggers.append("partial_or_infeasible_fulfilment_requires_buyer_acceptance")
+    if excluded_producer_ids:
+        approval_triggers.append("disruption_recovery_plan_requires_human_approval")
+    if budget_headroom_aed is not None and budget_headroom_aed < 0:
+        approval_triggers.append("budget_override_requires_human_approval")
+
+    cooperative_resilience_certificate = {
+        "analytical_disclaimer": (
+            "Internal analytical decision-support report computed on documented scenario assumptions — "
+            "NOT an official certification, regulatory guarantee, or binding SLA."
+        ),
+        "resilience_definition": (
+            "Ability to preserve committed unaffected allocations and recover feasible fulfilment "
+            "under explicitly documented N-1 and N-2 supplier disruption assumptions."
+        ),
+        "full_order_feasibility": fully_feasible,
+        "fulfilment_classification": independent_validation["fulfilment_classification"],
+        "fulfilled_quantity": primary_plan["fulfilled_units"],
+        "requested_quantity": total_requested,
+        "remaining_demand": max(0, total_requested - primary_plan["fulfilled_units"]),
+        "budget_headroom_aed": budget_headroom_aed,
+        "critical_suppliers": critical_suppliers,
+        "critical_components": critical_components,
+        "available_spare_capacity_units": max(0, eff_capacity - primary_plan["fulfilled_units"]),
+        "supplier_concentration_hhi": primary_plan["revenue_hhi"],
+        "disruption_vulnerability": vulnerability,
+        "recovery_feasibility": bool(n_minus_1_results and fully_rec_count == len(n_minus_1_results)),
+        "estimated_recovery_cost_aed": max(feasible_n1_costs) if feasible_n1_costs else None,
+        "n_minus_1_resilience": {
+            "tested_active_suppliers": len(n_minus_1_results),
+            "fully_recoverable_count": fully_rec_count,
+            "n_minus_1_pass_rate_pct": n1_pass_rate_pct,
+            "worst_case_shortfall_units": max((r["shortfall_units"] for r in n_minus_1_results), default=0),
+            "max_recovery_cost_delta_aed": max(feasible_n1_costs) if feasible_n1_costs else None,
+            "per_supplier_results": n_minus_1_results,
+        },
+        "n_minus_2_top_suppliers": n_minus_2_summary,
+        "required_human_approval": True,
+        "approval_triggers": approval_triggers or ["standard_buyer_confirmation_before_order_commitment"],
+    }
+
     return {
         "provenance": "Experimental Regional Economic Opportunity Compiler — deterministic SQLite + COIN-OR CBC MILP on synthetic Al Dhafra producer scenario data (no actual transactions or revenue).",
         "solver_backend": _COMPILER_BACKEND,
@@ -878,13 +1091,20 @@ def compile_opportunity(
             "enforce_hard_budget": enforce_hard_budget,
             "require_small_producer": require_small_producer,
             "min_quality_tier": min_quality_tier,
+            "excluded_producer_ids": sorted(excluded_producer_ids) if excluded_producer_ids else [],
         },
         "feasibility_assessment": {
             "fully_feasible": fully_feasible,
+            "fulfilment_classification": independent_validation["fulfilment_classification"],
+            "requested_units": total_requested,
             "max_feasible_cooperative_units": max_coop_qty,
+            "unfulfilled_units": max(0, total_requested - primary_plan["fulfilled_units"]),
+            "requires_human_acceptance": not fully_feasible or bool(excluded_producer_ids),
             "infeasibility_reasons": infeasibility_reasons,
             "minimum_adjustments_for_feasibility": min_adjustments,
         },
+        "independent_validation": independent_validation,
+        "cooperative_resilience_certificate": cooperative_resilience_certificate,
         "cooperative_opportunity_uplift": {
             "max_feasible_cooperative_units": max_coop_qty,
             "max_feasible_single_producer_units": max_single_qty,

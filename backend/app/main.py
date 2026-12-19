@@ -1152,6 +1152,7 @@ class CompileOpportunityRequest(BaseModel):
     require_small_producer: bool = False
     min_quality_tier: str | None = None
     respect_existing_commitments: bool = True
+    excluded_producer_ids: list[str] | None = None
 
 
 @app.post("/api/opportunities/compile")
@@ -1169,5 +1170,6 @@ def compile_regional_opportunity(req: CompileOpportunityRequest) -> dict[str, An
             dest_lon=req.destination_lon,
             require_small_producer=req.require_small_producer,
             min_quality_tier=req.min_quality_tier,
+            excluded_producer_ids=set(req.excluded_producer_ids) if req.excluded_producer_ids else None,
             respect_existing_commitments=req.respect_existing_commitments,
         )
