@@ -1140,3 +1140,36 @@ def agent_chat(req: AgentChatRequest) -> dict[str, Any]:
 @app.get("/api/agent/tools")
 def list_agent_tools() -> list[dict[str, Any]]:
     return TOOL_REGISTRY
+
+
+class CompileOpportunityRequest(BaseModel):
+    items: list[OrderItemInput] = Field(..., min_length=1, max_length=10)
+    deadline_days: int = Field(default=5, ge=1, le=30)
+    budget_aed: float | None = Field(default=None, gt=0)
+    enforce_hard_budget: bool = True
+    destination_lat: float = 24.4539
+    destination_lon: float = 54.3773
+    require_small_producer: bool = False
+    min_quality_tier: str | None = None
+    respect_existing_commitments: bool = True
+    excluded_producer_ids: list[str] | None = None
+
+
+@app.post("/api/opportunities/compile")
+def compile_regional_opportunity(req: CompileOpportunityRequest) -> dict[str, Any]:
+    from app.opportunity_compiler import compile_opportunity
+
+    with get_conn() as conn:
+        return compile_opportunity(
+            conn=conn,
+            items=[it.model_dump() for it in req.items],
+            deadline_days=req.deadline_days,
+            budget_aed=req.budget_aed,
+            enforce_hard_budget=req.enforce_hard_budget,
+            dest_lat=req.destination_lat,
+            dest_lon=req.destination_lon,
+            require_small_producer=req.require_small_producer,
+            min_quality_tier=req.min_quality_tier,
+            excluded_producer_ids=set(req.excluded_producer_ids) if req.excluded_producer_ids else None,
+            respect_existing_commitments=req.respect_existing_commitments,
+        )

@@ -91,6 +91,8 @@ export const api = {
 
   optimize: (body: any) =>
     apiFetch<any>("/api/optimize", { method: "POST", body: JSON.stringify(body) }),
+  compileOpportunity: (body: any) =>
+    apiFetch<any>("/api/opportunities/compile", { method: "POST", body: JSON.stringify(body) }),
   createOrder: (body: any) =>
     apiFetch<any>("/api/orders", { method: "POST", body: JSON.stringify(body) }),
   listOrders: () => apiFetch<any[]>("/api/orders"),
