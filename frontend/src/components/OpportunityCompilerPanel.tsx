@@ -146,6 +146,17 @@ export function OpportunityCompilerPanel() {
   const val = result?.independent_validation;
   const uplift = result?.cooperative_opportunity_uplift;
   const feas = result?.feasibility_assessment;
+  const isAlternativeView = selectedPlanMode !== "primary";
+  const displayedFullyFeasible =
+    Boolean(displayedPlan && feas && displayedPlan.fulfilled_units >= feas.requested_units && feas.requested_units > 0);
+  const displayedClassification =
+    !displayedPlan || !feas
+      ? ""
+      : displayedPlan.fulfilled_units === 0
+      ? "infeasible_zero_allocation"
+      : displayedPlan.fulfilled_units >= feas.requested_units
+      ? "full_fulfilment"
+      : "partial_feasible_allocation";
 
   return (
     <div className="space-y-6">
@@ -313,18 +324,38 @@ export function OpportunityCompilerPanel() {
               </div>
               <div className="text-xs text-charcoal-300 mt-1">
                 AED {Number(displayedPlan.total_cost_aed).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} •{" "}
-                <span className={feas.fully_feasible ? "text-emerald-400" : "text-amber-300"}>
-                  {feas.fulfilment_classification}
+                <span className={displayedFullyFeasible ? "text-emerald-400" : "text-amber-300"}>
+                  {displayedClassification}
                 </span>
               </div>
             </div>
 
             <div className="rounded-xl bg-charcoal-900 border border-charcoal-800 p-4">
               <div className="text-[11px] uppercase tracking-wider text-charcoal-400">
-                {isAr ? "التحقق المستقل من القيود" : "Independent Validator"}
+                {isAr
+                  ? isAlternativeView
+                    ? "فحص الخطة البديلة (الأساسية موثقة)"
+                    : "التحقق المستقل من القيود"
+                  : isAlternativeView
+                  ? "Alternative Plan Check (Primary Validated)"
+                  : "Independent Validator"}
               </div>
               <div className="mt-1 flex items-center gap-1.5 text-lg font-semibold">
-                {val.valid ? (
+                {isAlternativeView ? (
+                  displayedPlan.constraint_violations === 0 ? (
+                    <>
+                      <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                      <span className="text-emerald-300">
+                        {isAr ? "0 مخالفات (بديل)" : "0 solver violations (alt)"}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <XCircle className="w-5 h-5 text-red-400 shrink-0" />
+                      <span className="text-red-300">{displayedPlan.constraint_violations} violations</span>
+                    </>
+                  )
+                ) : val.valid ? (
                   <>
                     <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
                     <span className="text-emerald-300">
@@ -339,7 +370,11 @@ export function OpportunityCompilerPanel() {
                 )}
               </div>
               <div className="text-xs text-charcoal-300 mt-1">
-                {isAr ? "تكلفة معاد حسابها:" : "Recomputed:"} AED {Number(val.recomputed_cost_aed).toFixed(2)}
+                {isAlternativeView
+                  ? isAr
+                    ? "التحقق المستقل الكامل وشهادة N-1 مرتبطان بالخطة الأساسية (primary)."
+                    : "Full independent validation & N-1 certificate apply to the primary plan."
+                  : `${isAr ? "تكلفة معاد حسابها:" : "Recomputed:"} AED ${Number(val.recomputed_cost_aed).toFixed(2)}`}
               </div>
             </div>
 
