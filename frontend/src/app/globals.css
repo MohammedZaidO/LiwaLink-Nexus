@@ -71,13 +71,27 @@
   animation: liwaFadeUp 0.45s ease-out both;
 }
 
+@keyframes liwaRowHighlight {
+  0% {
+    background-color: rgba(180, 131, 73, 0.28);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.liwa-row-changed {
+  animation: liwaRowHighlight 1.6s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .liwa-flow-line,
   .liwa-node-pulse,
-  .liwa-fade-up {
+  .liwa-fade-up,
+  .liwa-row-changed {
     animation: none !important;
     transition: none !important;
   }

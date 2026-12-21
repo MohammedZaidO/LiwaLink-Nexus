@@ -2,7 +2,7 @@
 
 import React, { useState, useCallback } from "react";
 import { Navbar, ExperienceMode } from "@/components/Navbar";
-import { LandingExperience } from "@/components/LandingExperience";
+import { JudgeOrderSheet } from "@/components/JudgeOrderSheet";
 import { VisitorExperience } from "@/components/VisitorExperience";
 import { BusinessCopilot } from "@/components/BusinessCopilot";
 import { CommandCenter } from "@/components/CommandCenter";
@@ -44,10 +44,9 @@ export default function HomePage() {
 
       <main className={`flex-1 ${tourOpen ? "pb-64 sm:pb-0" : ""}`}>
         {mode === "overview" && (
-          <LandingExperience
+          <JudgeOrderSheet
             onNavigate={handleNavigate}
             onOpenVideo={() => setVideoOpen(true)}
-            onStartTour={handleStartTour}
             onOpenAboutData={() => setAboutDataOpen(true)}
           />
         )}

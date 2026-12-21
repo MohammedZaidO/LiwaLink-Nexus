@@ -287,3 +287,94 @@ def test_independent_validator_catches_injected_violations(tmp_path: Path):
     assert bad_excl["valid"] is False
     assert bad_excl["checks_passed"]["quality_eligibility"] is False
     conn.close()
+
+
+def test_buyer_promise_decision_flagship_and_edge_cases(client: TestClient):
+    # 1. Flagship 180-unit multi-BOM: independently validated weakest case is Madinat Zayed Apiary (160/180, 20 Sidr Honey at risk)
+    r_flag = client.post(
+        "/api/opportunities/compile",
+        json={
+            "items": [
+                {"product_id": "prod-sku-date-box", "quantity": 100},
+                {"product_id": "prod-sku-sidr-honey", "quantity": 40},
+                {"product_id": "prod-sku-gahwa", "quantity": 40},
+            ],
+            "deadline_days": 5,
+            "budget_aed": 14000,
+            "enforce_hard_budget": True,
+        },
+    )
+    assert r_flag.status_code == 200
+    bpd = r_flag.json()["cooperative_resilience_certificate"]["buyer_promise_decision"]
+    assert bpd["requested_units"] == 180
+    assert bpd["guaranteed_units_any_single_outage"] == 160
+    assert bpd["quantity_at_risk_units"] == 20
+    assert bpd["all_outage_validations_passed"] is True
+    assert bpd["weakest_case"]["removed_producer_id"] == "prod-zayed-honey"
+    assert any(c["product_id"] == "prod-sku-sidr-honey" and c["shortfall_units"] == 20 for c in bpd["weakest_case"]["affected_components"])
+
+    # 2. Missing component: zero active suppliers -> guaranteed 0, missing component named, valid
+    r_miss = client.post(
+        "/api/opportunities/compile",
+        json={
+            "items": [{"product_id": "prod-sku-nonexistent-item", "quantity": 25}],
+            "deadline_days": 5,
+            "budget_aed": 10000,
+            "enforce_hard_budget": True,
+        },
+    )
+    assert r_miss.status_code == 200
+    bpd_miss = r_miss.json()["cooperative_resilience_certificate"]["buyer_promise_decision"]
+    assert bpd_miss["guaranteed_units_any_single_outage"] == 0
+    assert bpd_miss["quantity_at_risk_units"] == 25
+    assert bpd_miss["weakest_case"]["affected_components"][0]["product_id"] == "prod-sku-nonexistent-item"
+
+    # 3. No replacement capacity: sole eligible supplier of Sidr Honey (after excluding second honey producer)
+    r_sole = client.post(
+        "/api/opportunities/compile",
+        json={
+            "items": [{"product_id": "prod-sku-sidr-honey", "quantity": 10}],
+            "deadline_days": 5,
+            "budget_aed": 5000,
+            "enforce_hard_budget": True,
+            "excluded_producer_ids": ["prod-mezairaa-dates"],
+        },
+    )
+    assert r_sole.status_code == 200
+    bpd_sole = r_sole.json()["cooperative_resilience_certificate"]["buyer_promise_decision"]
+    assert bpd_sole["guaranteed_units_any_single_outage"] == 0
+    assert bpd_sole["quantity_at_risk_units"] == 10
+    assert bpd_sole["all_outage_validations_passed"] is True
+
+    # 4. Exact-budget case: budget set to exact primary cost of 200-box strict scenario (AED 8,093.50)
+    r_exact = client.post(
+        "/api/opportunities/compile",
+        json={
+            "items": [{"product_id": "prod-sku-date-box", "quantity": 200}],
+            "deadline_days": 5,
+            "budget_aed": 8093.50,
+            "enforce_hard_budget": True,
+        },
+    )
+    assert r_exact.status_code == 200
+    bpd_exact = r_exact.json()["cooperative_resilience_certificate"]["buyer_promise_decision"]
+    assert bpd_exact["all_outage_validations_passed"] is True
+    for case in bpd_exact["per_outage_validated_cases"]:
+        assert case["recovery_cost_fils"] <= 809350
+
+    # 5. Recovery that ties existing baseline: 50 date boxes (ample alternate date suppliers can match 50/50 under any single outage)
+    r_tie = client.post(
+        "/api/opportunities/compile",
+        json={
+            "items": [{"product_id": "prod-sku-date-box", "quantity": 50}],
+            "deadline_days": 5,
+            "budget_aed": 5000,
+            "enforce_hard_budget": True,
+        },
+    )
+    assert r_tie.status_code == 200
+    bpd_tie = r_tie.json()["cooperative_resilience_certificate"]["buyer_promise_decision"]
+    assert bpd_tie["guaranteed_units_any_single_outage"] == 50
+    assert bpd_tie["quantity_at_risk_units"] == 0
+    assert bpd_tie["all_outage_validations_passed"] is True
+

@@ -1001,6 +1001,119 @@ def compile_opportunity(
         else 0.0
     )
 
+    # 6b. Buyer Promise Decision ("How many units could I still promise if any one supplier dropped out?")
+    # Solves each single-supplier outage freely (allowing a different recovery allocation per outage),
+    # keeps budget, deadline, commitments, shared capacity, and component requirements fixed, and
+    # validates every outage allocation independently in exact integer fils.
+    sku_names_map: dict[str, str] = {}
+    for row in conn.execute("SELECT id, name_en FROM products").fetchall():
+        sku_names_map[row["id"]] = row["name_en"]
+
+    base_excluded_set = set(excluded_producer_ids) if excluded_producer_ids else set()
+    promise_outage_cases: list[dict[str, Any]] = []
+    for pid in active_producer_ids:
+        pool_free_p = [c for c in eligible if c["producer_id"] != pid]
+        free_p = _solve_milp_plan(
+            items=items,
+            eligible=pool_free_p,
+            budget_fils=budget_fils,
+            enforce_hard_budget=enforce_hard_budget,
+            maximize_quantity_only=True,
+        )
+        val_p = validate_allocation_independently(
+            conn=conn,
+            items=items,
+            allocations=free_p["allocations"],
+            deadline_days=deadline_days,
+            budget_aed=budget_aed,
+            enforce_hard_budget=enforce_hard_budget,
+            dest_lat=dest_lat,
+            dest_lon=dest_lon,
+            require_small_producer=require_small_producer,
+            min_quality_tier=min_quality_tier,
+            excluded_producer_ids=base_excluded_set | {pid},
+            respect_existing_commitments=respect_existing_commitments,
+            capacity_multiplier=capacity_multiplier,
+            inventory_multiplier=inventory_multiplier,
+            cost_multiplier=cost_multiplier,
+            lead_time_penalty_days=lead_time_penalty_days,
+        )
+        alloc_by_sku: dict[str, int] = {}
+        for a in free_p["allocations"]:
+            alloc_by_sku[a["product_id"]] = alloc_by_sku.get(a["product_id"], 0) + int(a["allocated_units"])
+        affected_components: list[dict[str, Any]] = []
+        for it in items:
+            sku = it["product_id"]
+            req_q = int(it["quantity"])
+            got_q = alloc_by_sku.get(sku, 0)
+            if got_q < req_q:
+                affected_components.append({
+                    "product_id": sku,
+                    "product_name_en": sku_names_map.get(sku, sku),
+                    "requested_units": req_q,
+                    "deliverable_units": got_q,
+                    "shortfall_units": req_q - got_q,
+                })
+        solve_status_p = str(free_p.get("status", "UNKNOWN"))
+        is_lb_p = solve_status_p.upper() not in ("OPTIMAL", "INFEASIBLE")
+        validated_units_p = int(val_p.get("fulfilled_units", free_p["fulfilled_units"])) if val_p["valid"] else 0
+        promise_outage_cases.append({
+            "removed_producer_id": pid,
+            "removed_producer_name": prod_names.get(pid, pid),
+            "deliverable_units": validated_units_p,
+            "shortfall_units": max(0, total_requested - validated_units_p),
+            "recovery_cost_aed": val_p["recomputed_cost_aed"],
+            "recovery_cost_fils": val_p["recomputed_cost_fils"],
+            "affected_components": affected_components,
+            "solver_status": solve_status_p,
+            "is_lower_bound": is_lb_p,
+            "independent_validation_valid": bool(val_p["valid"]),
+            "independent_validation_violations": int(val_p["violations_count"]),
+        })
+
+    if promise_outage_cases:
+        weakest_case = min(
+            promise_outage_cases,
+            key=lambda c: (c["deliverable_units"], -c["shortfall_units"], c["removed_producer_id"]),
+        )
+        guaranteed_units = weakest_case["deliverable_units"]
+    else:
+        missing_comps = [
+            {
+                "product_id": it["product_id"],
+                "product_name_en": sku_names_map.get(it["product_id"], it["product_id"]),
+                "requested_units": int(it["quantity"]),
+                "deliverable_units": 0,
+                "shortfall_units": int(it["quantity"]),
+            }
+            for it in items
+        ]
+        weakest_case = {
+            "removed_producer_id": None,
+            "removed_producer_name": None,
+            "deliverable_units": 0,
+            "shortfall_units": total_requested,
+            "recovery_cost_aed": 0.0,
+            "recovery_cost_fils": 0,
+            "affected_components": missing_comps,
+            "solver_status": str(primary_plan.get("status", "INFEASIBLE")),
+            "is_lower_bound": False,
+            "independent_validation_valid": bool(independent_validation["valid"]),
+            "independent_validation_violations": int(independent_validation["violations_count"]),
+        }
+        guaranteed_units = 0
+
+    buyer_promise_decision = {
+        "question": "How many units could I still promise if any one supplier dropped out?",
+        "requested_units": total_requested,
+        "guaranteed_units_any_single_outage": guaranteed_units,
+        "quantity_at_risk_units": max(0, total_requested - guaranteed_units),
+        "weakest_case": weakest_case,
+        "per_outage_validated_cases": promise_outage_cases,
+        "all_outage_validations_passed": all(c["independent_validation_valid"] for c in promise_outage_cases),
+        "any_lower_bound": any(c["is_lower_bound"] for c in promise_outage_cases),
+    }
+
     # Selected multi-supplier (N-2) stress check removing top 2 allocated suppliers
     n_minus_2_summary: dict[str, Any] | None = None
     if len(active_producer_ids) >= 2:
@@ -1108,6 +1221,7 @@ def compile_opportunity(
             "per_supplier_results": n_minus_1_results,
         },
         "n_minus_2_top_suppliers": n_minus_2_summary,
+        "buyer_promise_decision": buyer_promise_decision,
         "required_human_approval": True,
         "approval_triggers": approval_triggers or ["standard_buyer_confirmation_before_order_commitment"],
     }

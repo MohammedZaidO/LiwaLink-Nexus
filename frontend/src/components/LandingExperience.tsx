@@ -345,7 +345,7 @@ export function LandingExperience({
               <div className="flex gap-2.5 text-sm text-palm-950 leading-relaxed">
                 <Quote className="w-4 h-4 text-bronze-500 shrink-0 mt-1" />
                 <p>
-                  &ldquo;The interface is clean and well organized, and the automated workflow makes day-to-day operations much clearer and more practical for local producers.&rdquo;
+                  &ldquo;I see potential in this project for local producers and small businesses. A platform that allows producers to display their products, update availability and receive customer orders could improve their visibility and create additional business opportunities.&rdquo;
                 </p>
               </div>
             </article>
@@ -367,7 +367,7 @@ export function LandingExperience({
               <div className="flex gap-2.5 text-sm text-palm-950 leading-relaxed">
                 <Quote className="w-4 h-4 text-bronze-500 shrink-0 mt-1" />
                 <p>
-                  &ldquo;Connecting independent farms to structured commercial demand with clear planning tools addresses a real gap outside seasonal markets.&rdquo;
+                  &ldquo;I believe LiwaLink Nexus could provide useful opportunities for local farmers and producers by helping them present their products, connect with customers and manage product availability more effectively.&rdquo;
                 </p>
               </div>
             </article>
