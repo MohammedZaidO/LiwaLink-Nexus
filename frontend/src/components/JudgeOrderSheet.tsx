@@ -323,7 +323,7 @@ export function JudgeOrderSheet({
             </div>
 
             {/* Separate scenario toggle (never conflating 180-unit flagship with 200-box strict budget) */}
-            <div className="inline-flex items-center rounded-lg bg-white border border-sand-300 p-0.5 text-xs">
+            <div className="inline-flex flex-wrap items-center gap-0.5 rounded-lg bg-white border border-sand-300 p-0.5 text-xs max-w-full">
               <button
                 type="button"
                 onClick={() => handleSwitchScenario("flagship180")}
