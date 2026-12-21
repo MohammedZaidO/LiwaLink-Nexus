@@ -948,7 +948,7 @@ export function JudgeOrderSheet({
                         <div key={r.key} className="flex items-center justify-between gap-2">
                           <span className="text-palm-950 font-medium">{r.product_name}</span>
                           <span className="font-mono font-bold text-palm-900 shrink-0">
-                            {r.rev_units}u • {fmtAed(r.line_cost_aed)}
+                            {r.rev_units}u • {r.status === "dropped" ? "AED 0.00" : fmtAed(r.line_cost_aed)}
                           </span>
                         </div>
                       ))}
